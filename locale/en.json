@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vibe Coding Workframe",
+    "description": "Bundles two skills into DSH: ai-dev-workflow for new features and releases (setup → PRD → interactive HTML demo and G1 requirements gate → G1.5 packaging mode → incremental plan and G2 → TDD → code review → security review when triggered → local wrap-up → G3 user choice to push the task branch and open a PR or keep it local → release-candidate preparation → G4 user approval to deliver locally or publish to GitHub Releases once the source is merged). Delivery form is decided at G1.5 (portable folder/zip, installer, system service, server, …), with change requests (R-ID) and upgrades supported. debug-workflow handles defects in released software: intake → reproduce → root cause → fix and regression → patch delivery. Each stage runs in a separate subagent while the main agent only orchestrates, guards the gates and accepts results. Both skills are available from the skill catalog right after install, with no copy under ~/.dsh/skills needed. Trigger them by asking for ai-dev-workflow or debug-workflow by name. Disabling or removing the plugin takes both skills offline; existing workspace files are untouched."
+  }
+}

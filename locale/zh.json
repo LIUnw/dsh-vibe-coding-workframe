@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vibe Coding Workframe",
+    "description": "为 DSH 内置 ai-dev-workflow 与 debug-workflow 两个技能。ai-dev-workflow 管新功能与升版：开工准备 → PRD → 可交互 HTML demo 与 G1 需求确认 → G1.5 打包方式 → 增量计划与 G2 → TDD 实现 → 通用代码审查 → 敏感代码安全复查 → 收尾 → G3 人工决定是否推送任务分支并开 PR → 产物发布准备 → G4 人工批准发布（仅本地交付，或源合入后发布到 GitHub Releases）。交付形态不限（便携目录/zip、安装器、系统服务、服务端等，由 G1.5 决定），支持需求变更（R-ID）与版本更新。debug-workflow 管已发布程序的缺陷：接单 → 复现 → 根因定位 → 修复与回归 → 补丁交付。两个技能都由独立子智能体执行各阶段，主智能体只编排、守门与验收。安装后在技能列表直接可用，无需复制到 ~/.dsh/skills；对模型说“按 ai-dev-workflow 开发……”“有 bug，用 debug-workflow 修……”即可触发。关闭或卸载插件后两个技能同时下线，已生成的工作区文件不受影响。"
+  }
+}

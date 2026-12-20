@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demo：<任务名></title>
+<style>
+  :root { --bg:#faf8f4; --card:#fff; --line:#e6e1d8; --text:#2c2a26; --muted:#7a746a; --accent:#b4763a; --danger:#b4453a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif; color:var(--text); background:var(--bg); }
+  .app { max-width:980px; margin:0 auto; padding:24px 20px 60px; }
+  header { display:flex; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; }
+  .badge { font-size:12px; padding:2px 7px; border:1px solid var(--line); border-radius:99px; color:var(--muted); }
+  main { display:grid; grid-template-columns:280px 1fr; gap:20px; margin-top:20px; }
+  .list { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .list button { display:block; width:100%; text-align:left; padding:12px 14px; border:0; border-bottom:1px solid var(--line); background:none; cursor:pointer; font:inherit; }
+  .list button:last-child { border-bottom:0; }
+  .list button[aria-current="true"] { background:#f5efe4; }
+  .list .t { font-weight:600; }
+  .list .s { color:var(--muted); font-size:13px; }
+  .detail { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; min-height:220px; }
+  .empty { color:var(--muted); display:grid; place-items:center; height:180px; }
+  .row { margin-bottom:12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input, textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  button.primary { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; }
+  button.ghost { background:none; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; }
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#2c2a26; color:#fff; padding:9px 14px; border-radius:8px; font-size:13px; opacity:0; transition:opacity .15s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  @media (max-width:720px){ main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>demo：<任务名></h1>
+    <span class="badge" title="对应 PRD R1">R1 主流程</span>
+    <span class="badge" title="对应 PRD R2">R2 编辑</span>
+    <span class="badge" title="对应 PRD R3">R3 空态</span>
+    <button class="ghost" id="reset" style="margin-left:auto">重置演示数据</button>
+  </header>
+
+  <main>
+    <section class="list" aria-label="列表">
+      <button aria-current="true"><span class="t">示例条目 A</span><br><span class="s">用于演示主流程（假数据）</span></button>
+      <button><span class="t">示例条目 B</span><br><span class="s">用于演示删除/空态</span></button>
+      <button><span class="t">示例条目 C</span><br><span class="s">用于演示搜索</span></button>
+      <button><span class="t">示例条目 D</span><br><span class="s">用于演示排序与更新时间</span></button>
+      <button><span class="t">示例条目 E</span><br><span class="s">用于演示长文本换行与截断</span></button>
+    </section>
+
+    <section class="detail" aria-label="详情">
+      <div class="row"><label for="title">标题</label><input id="title" value="示例条目 A" maxlength="200"></div>
+      <div class="row"><label for="body">正文</label><textarea id="body" rows="6">这是 demo 的假数据。每条 PRD 验收标准都应能在界面上找到对应位置。</textarea></div>
+      <button class="primary" id="save">保存</button>
+      <button class="ghost" id="delete">删除</button>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const toastEl = document.getElementById('toast');
+  let timer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+  document.querySelectorAll('.list button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.list button').forEach(b => b.setAttribute('aria-current', 'false'));
+    btn.setAttribute('aria-current', 'true');
+    document.getElementById('title').value = btn.querySelector('.t').textContent;
+    toast('已切换条目');
+  }));
+  document.getElementById('save').addEventListener('click', () => toast('已保存（演示，不落盘）'));
+  document.getElementById('delete').addEventListener('click', () => toast('已删除（演示）'));
+  document.getElementById('reset').addEventListener('click', () => { location.reload(); });
+</script>
+</body>
+</html>
