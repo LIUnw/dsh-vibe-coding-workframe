@@ -1,6 +1,6 @@
 # AI许愿式编程工作框架（vibe-coding-workframe）
 
-#dsh-plugin  [`dsh-plugin`](https://github.com/topics/dsh-plugin)
+#dsh-plugin#  [`dsh-plugin`](https://github.com/topics/dsh-plugin)
  
 [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.1.0
 
