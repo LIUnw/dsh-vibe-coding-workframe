@@ -123,7 +123,6 @@ G1 的常见分支：功能没异议、只是界面/视觉要调——只让 dem
 ai-dev-workflow/
 ├── SKILL.md                       # 流程总览、角色、硬规则、阶段路由
 ├── 使用指南.md                    # 给人看：怎么用、门怎么回、程序怎么升版/回滚
-├── flowchart.html                 # 规范程序流程图：点节点看详情，单文件 SVG，可打印
 ├── references/
 │   ├── handoff.md                 # 各阶段 brief 模板、编排者检查单、失败重派
 │   ├── prd.md                     # 需求定义：提问清单、写作纪律、PRD 返工
@@ -248,4 +247,4 @@ AI：读 program.md 恢复版本与数据格式 → 立变更单 → 增量 PRD/
 - [使用指南.md](使用指南.md)——给发起任务的人：怎么对话、门怎么回、程序怎么用、怎么升版、怎么回滚、术语表。
 - [references/g3-push-pr.md](references/g3-push-pr.md)——G3：人工选择是否推送任务分支并开 PR，以及它与 G4 的边界。
 - [references/update.md](references/update.md)——发布方视角：版本号、数据迁移、打包、G4、回滚演练。
-- [flowchart.html](flowchart.html)——规范程序流程图，点任意节点看执行者/输入/产物/门协议。
+- [flowchart.html](../../flowchart.html)——规范程序流程图（位于插件根目录），点任意节点看执行者/输入/产物/门协议。

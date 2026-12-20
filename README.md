@@ -1,96 +1,240 @@
-# Vibe Coding Workframe（vibe-coding-workframe）
+# AI许愿式编程工作框架（vibe-coding-workframe）
 
-GitHub 仓库：[LIUnw/dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe)
+[GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.1.0
+#dsh-plugin [`dsh-plugin`](https://github.com/topics/dsh-plugin)
 
-一个 Host-only 的 DeepSeek Harness 插件（组合包 / bundle），把两套工作流技能一起装进 DSH：
-`ai-dev-workflow`（从需求到软件发布）与 `debug-workflow`（已发布程序的缺陷修复）。
-技能正文、参考文件、模板与图示都随插件包分发，**不需要**再复制到 `~/.dsh/skills`。
+>*小白使用AI编程的入门福音，约束AI的工作方向，降低抽奖次数和出金概率。
+>第一次使用请尽量看完本说明。*
 
-- 包名：`vibe-coding-workframe`　版本：`1.1.0`　插件行 id：`vibe-coding-workframe`
-- 入口：`index.js` 的 `apply(ctx)` 调用 `ctx.skills.register(...)` 注册两个技能（`inject: ['skills']`）
-- 无第三方依赖、无安装脚本、无构建步骤、无网络访问
+**AI助手可以帮你写代码，但需要你先说清规则。**
+这个插件安装在DeepSeek Harness里，给 AI 助手一套“先想清楚、再动手、做完检查、最后由你决定是否发布”的工作方法，尽量把程序做对，而不是只求写得快。
 
-## 包含的技能
+安装插件后，会同时得到两个 skill：`ai-dev-workflow` 负责开发和升版，`debug-workflow` 负责修复已经交付的程序。
 
-| 技能 | 什么时候用 | 主线 |
-|---|---|---|
-| `ai-dev-workflow` | 新功能、升版、需求新增；用户说“按流程开发”“走完整工作流”“从需求到发布” | 阶段 0 开工准备（git + AGENTS.md + program.md）→ 1 PRD（必选）→ 2 可交互 HTML demo（必选）→ **G1 需求确认** → **G1.5 打包方式** → 3 实现规划（增量）→ **G2 计划批准** → 4 TDD 实现 → 5 通用代码审查 → 6 安全专项复查（触发时）→ 7a 本地代码收尾（按需）→ **G3 是否推送并开 PR（有新代码时）** → 7b 候选产物准备 → **G4 发布批准（仅本地 / GitHub Releases）** → 按批准范围交付或执行发布 |
-| `debug-workflow` | 已发布程序的缺陷：报错、崩溃、数据不对、复现、修缺陷、打补丁 | D0 接单 → D1 复现 → 诊断确认门 → D2 定位根因 → D3 修复与回归 → D4 补丁交付 → D4-P 补丁批准 |
+## 新手先看这里
 
-两套流程都由独立子智能体逐阶段执行，主智能体只负责编排、守门与验收。skill 加载后会给出资源基目录，按相对路径读取包内
-`skills/<技能名>/references/`、`skills/<技能名>/templates/` 即可（例如 `ai-dev-workflow` 的 `使用指南.md`、
-`flowchart.html`）。`ai-dev-workflow` 的交付形态由 G1.5 决定（便携目录/zip、安装器、系统服务、服务端等均可），
-本地优先且不依赖远端；有新代码时在 7a 后由 **G3** 人工决定是否推送任务分支并开 PR，**G4** 才批准版本和发布范围，
-可仅本地交付，也可在源码已合入发布分支后发布到 GitHub Releases；`debug-workflow` 独立可用，也可与 `ai-dev-workflow` 用 BUG-ID / R-ID 交接。
+1. 按第三节的「安装环境要求与安装方式」安装插件。
+2. 在 DSH 里新建一个会话，直接点名技能并说出你的目标。例如开发新程序时说：`用 ai-dev-workflow 帮我做一个“本地便签”，需求是：新建、编辑、搜索、本地保存。` 修复已有程序时说：`用 debug-workflow 修一个问题：便签搜索中文时没有结果，英文正常，版本是 1.0.0。`
+3. AI 会按流程一步步处理，在需要你决定时停下来提问。你不需要先懂代码，只要回答它的问题；想了解过程中会发生什么，继续往下看。
 
-### 1.1.0 更新
+## 一、插件和两个技能
 
-- 恢复 **G3 推送门**：有新代码时 7a 后由用户选“推送并开 PR”或“不推送，保留本地”；不配置远端仍可完整本地交付，纯发版跳过 G3。
-- **G4 明确批准范围**：可仅本地交付，也可批准到 GitHub Releases（本次任务源码须已按 G3 到远端并合入发布分支；7b 在其上追加的版本与发布记录提交随 tag 固定）；批准后才推版本 tag、建 Release 并上传列明资产，打包程序作为 Release 附件，不提交进源码仓库。
-- 更新主技能规则、G3 参考文件、交接模板、发布清单、使用指南与交互流程图；移除旧静态 `workflow.html`，保留单一交互图示 `flowchart.html`。
+### 插件是什么
 
-## 安装
+插件名是 `vibe-coding-workframe`，可以把它理解成一个“工作方法包”：
 
-环境要求：带 `ctx.skills`（`@deepseek-ai/dsh-skill`）的 DSH Host。本插件已在 DSH `0.3.0-rc.3` 桌面 profile 上验证。
+1. 安装一次，DSH 中会同时出现 `ai-dev-workflow` 和 `debug-workflow` 两个技能，不需要分别安装。
+2. 两个技能会告诉 AI 先做什么、后做什么、什么时候必须停下来问你，以及哪些事情不能擅自做。
+3. 每个阶段由独立的子助手完成，主 AI 只负责安排任务、检查结果和向你汇报，减少“自己写完、自己说没问题”的情况。
+4. 重要决定不会由 AI 替你做。下文把这些需要你拍板的地方叫作“确认点”，编号为 G1、G1.5、G2、G3、G4。
 
-### 方式一：使用仓库中的安装包（推荐）
+**什么时候用哪一套？**
 
-克隆仓库（或下载仓库 ZIP 并解压）：
+1. 从零做一个程序、给已有程序加功能、改需求或准备正式新版本：用 `ai-dev-workflow`。
+2. 已经交付的程序出现报错、闪退、卡死、数据不对等问题：用 `debug-workflow`。
+3. 只是问一个概念、改错别字或改一句文案：普通对话即可，不必启动整套流程。
 
-```powershell
-git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git
+> 这套方法会花更多的时间提问、检查和等待你确认，适合认真做完再交付的小项目；不值得为了改一行字走完整流程。
+
+### 技能一：ai-dev-workflow（新程序、新功能、升版）
+
+它能把一句想法一步步变成可以交给用户、以后还能继续升级的程序。除了写代码，它还会管需求、演示、测试、打包和发布。流程图可看插件根目录的*flowchart.html*
+
+**主线流程如下**。按顺序推进，遇到“确认点”会停下来等你回答：
+
+- **第 0 步：开工准备。** 新项目先建立 Git（代码版本管理工具）记录和项目档案；老项目先读上次留下的档案，接上之前的进度。
+- **第 1 步：写需求文档。** 产出 PRD（产品需求文档），写清给谁用、解决什么问题、要有什么功能、怎样算做完。已有程序要加需求时，先记下本次要改什么。
+- **第 2 步：做可交互的 demo。** 用假数据做一个能在浏览器里打开的 HTML页面，让你先看见并试用效果。这一步只做展示，不写正式功能。
+- **==🟠确认点 G1：确认需求和演示==。** 你判断需求文档和演示是否满意。要改就返工；如果只是颜色、间距、图标等外观需要调整，只改演示，不动需求文档。你确认后才继续。
+- **==🟠确认点 G1.5：确定交付方式==。** 你选择程序怎样交给用户，例如便携文件夹、压缩包、安装程序、系统服务，或部署到服务器供多人使用的程序；同时定下运行环境、适用系统、体积上限、数据放在哪、是否需要数字签名。
+- **第 3 步：制定实现计划。** 写清怎么做、改哪些地方、怎么测试、怎么打包、旧数据怎么升级、出问题怎么退回旧版本。已有程序只改受影响的部分，不重做整个程序。
+- **==🟠确认点 G2：批准计划==。** 你明确同意后才开始写代码。想采用 TDD（测试驱动开发，先写会失败的测试再写实现）的，要在批准时明确要求“严格使用 TDD 实施”；只说“批准”会按普通方式实现。
+- **第 4 步：写代码和测试。** 按批准的计划实现功能，补上自动测试和验收步骤。若批准时明确要求了 TDD，要先确认新测试确实失败，再写代码让它通过。
+- **第 5 步：检查代码。** 由另一位没有参与编写的子助手独立检查错误、遗漏和是否影响旧功能；它只提问题，不直接改代码。严重问题修好后还要复查。
+- **第 6 步：安全复查（按需）。** 涉及登录、权限、联网接口、密钥、支付、个人信息、文件上传下载、数据升级等功能时，增加一次专门检查；不涉及就说明原因并跳过。
+- **第 7a 步：本地收尾（按需）。** 修复打包或运行时的错误，整理本机代码提交；只有你明确要求时才在本机合并代码。这一步不向网上发送任何内容。
+- **==🟠确认点 G3：是否上传代码==。** 有新的代码改动时，你要二选一：把本次任务的代码分支上传到 GitHub，并创建 PR（Pull Request，合并请求），或者不上传、只保留在本机。上传不等于合并，也不等于发布；只是准备新版本、没有改代码时可以跳过。
+- **第 7b 步：准备新版本。** 确定版本号、写更新说明、处理数据升级并提前备份、制作安装包或部署包，再验证能否正常升级和退回旧版本。这一步只准备候选版本，不向外发布。
+- ==🟠**确认点 G4：批准发布==。** 你决定是否交付这个版本，以及只在本机交付，还是发布到 GitHub Releases（GitHub 的版本发布页）；对外发布还要明确上传哪些文件。要发布到 GitHub Releases，源码需要先经过 G3 上传并合入发布分支。G4 批准后 AI 才会发布；没走完这一步，就不能称为“已发布”。
+
+这五个确认点必须由你本人明确回答，AI 不能替你批准。如果只想做其中一件事（例如只检查代码、只发版），直接说即可，不必从第 0 步开始。
+
+想了解每一步的详细规则，可以看 [`skills/ai-dev-workflow/使用指南.md`](skills/ai-dev-workflow/使用指南.md) 和 [`flowchart.html`](flowchart.html)。
+
+### 技能二：debug-workflow（修复已交付程序的问题）
+
+它专门处理已经交付给用户的程序里出现的具体问题。你提供程序和一个说得清的问题，它会找出原因、修复代码、补上防止复发的测试并留下记录；需要时再制作一个能替换旧版本的补丁包。
+
+- **D0 接单与分类。** 记录出错现象、程序版本、运行环境和复现步骤（怎样操作才会出错），并请你确认问题有多严重。如果是新需求、用法问题或环境问题，会说明并转交其他处理方式。
+- **D1 复现。** 在没有旧数据干扰的干净环境中按步骤重复操作，确认问题能稳定出现，并保存日志或截图作为证据。这一步不改程序。
+- **D2 查找原因。** 根据证据找到真正出错的位置，并先写一个会失败的测试来证明找到了原因。这一步仍不改正式功能；证据不足就继续查，不靠猜来修。
+- **D3 修复和回归测试。** 只改必要的部分，让失败测试通过，再补测试确保同类问题不会复发，并确认旧功能没有被改坏。修改由独立子助手检查，涉及安全功能时再加安全复查。
+- **D4 准备补丁。** 默认准备一个可以替换旧版本的小补丁包，写清改了什么、怎样升级以及怎样退回旧版本。
+- **确认点 D4-P：批准补丁。** 只有你明确同意后才交付补丁；如果你说“只要修好，不用补丁”，就只交修复记录。补丁默认只在本机交付，不会自动上传。
+
+**可以这样使用：**
+
+1. 程序报错、闪退、卡住或数据不对：`用 debug-workflow 修一下，版本是 1.0.0，问题是……`
+2. 只想先查原因、暂时不改代码：`用 debug-workflow 只定位原因，先别改。`
+3. 如果要新增功能或修改需求，请改用 `ai-dev-workflow`；只是问一段代码是什么意思，普通对话即可。
+
+两套技能各自都能独立使用，也可以配合。项目里如果有之前的程序档案，修复技能会沿用；如果查清后发现是需求没写清，或需要新增功能、较大升级，会交给开发技能继续处理。
+
+## 二、包结构
+
+GitHub 仓库的主要结构如下。日常使用只需要找到 `dist` 文件夹里的安装包；其余文件用于了解、定制和重新打包。
+
+```text
+dsh-vibe-coding-workframe/
+├── README.md                      本说明，也用于插件详情页
+├── package.json                   插件名称、版本和打包清单
+├── cordis.patch.yml               告诉 DSH 怎样加载这个插件
+├── index.js                       把两个技能注册给 DSH
+├── icon.svg                       插件图标
+├── flowchart.html                 可点击查看的流程图
+├── locale/                        插件页显示的文字
+│   ├── zh.json                    中文名称和简介
+│   └── en.json                    英文名称和简介
+├── docs/
+│   └── AI-INSTALL-AND-USAGE.md    给 AI 助手看的安装、验证和排错步骤
+├── dist/
+│   ├── vibe-coding-workframe-1.1.0.tgz  可直接安装的插件包
+│   └── SHA256SUMS.txt             安装包的校验值，用于确认文件完整
+├── skills/
+│   ├── ai-dev-workflow/           开发技能
+│   │   ├── SKILL.md               主规则，给 AI 助手看
+│   │   ├── 使用指南.md            给使用者看的详细说明
+│   │   ├── README.md              技能说明
+│   │   ├── references/            各步骤的细则
+│   │   ├── templates/             需求、计划、进度等模板
+│   │   └── examples/              示例脚本
+│   └── debug-workflow/            修复技能
+│       ├── SKILL.md               主规则，给 AI 助手看
+│       ├── README.md              技能说明
+│       ├── references/            各步骤的细则
+│       └── templates/             问题单、进度、发布检查等模板
+└── .gitignore                     告诉 Git 哪些临时文件不用记录
 ```
 
-**推荐交给 DSH 里的 AI 助手**：把 `dist/vibe-coding-workframe-1.1.0.tgz` 的绝对路径和
-`docs/AI-INSTALL-AND-USAGE.md` 交给它，让它用 `plugin_manager` 的 `install_bundle` 安装并验证。
+## 三、安装环境要求与安装方式
 
-手工核心只有一步（需要完整权限）：
+### 环境要求
 
-```
-plugin_manager({ action: "install_bundle", target: "<仓库绝对路径>/dist/vibe-coding-workframe-1.1.0.tgz", enabled: true })
-```
+1. **DSH 桌面版。** 需要带插件管理工具 `plugin_manager` 和技能注册能力（`ctx.skills`）的 DSH。当前版本已在 DSH `0.3.0-rc.3` 桌面版验证通过，其他版本未验证。
+2. **插件管理权限。** 安装、停用、升级和卸载都通过 `plugin_manager` 完成，需要给 DSH 完整权限，或在它询问时由你批准。
+3. **普通安装不需要额外环境。** 直接使用仓库里的安装包即可，不用另外安装 Node.js（JavaScript 运行环境）或第三方库。插件本身不访问网络，也不会改动你已有项目中的文件。
 
-- 成功返回 `application: "applied"`（已生效）或 `restart-required`（重启 DSH 后生效）；随后用 `skill` 工具加载两个技能确认。
-- 不要手改 profile 的 `package.json` / `cordis.patch.yml`，不要把技能解压到 `~/.dsh/skills`。
-- 如果以前把单个技能复制到过 `~/.dsh/skills/ai-dev-workflow` 或 `debug-workflow`：插件版由运行时注册，优先于用户目录副本；
-  建议在插件验证通过后移除旧副本，避免以后改版时两套内容混淆。
+### 安装前的准备
 
-### 方式二：从源码重新打包
+1. 打开 [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe)。不会用 Git 的，点击页面上的 **Code → Download ZIP**（下载压缩文件）并解压；会用 Git 的，也可以运行 `git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git`。
+2. 找到安装包 `dist/vibe-coding-workframe-1.1.0.tgz`，复制它的完整路径，也就是从磁盘根目录开始的位置。例如 Windows 上可能是 `D:\Tools\dsh-vibe-coding-workframe\dist\vibe-coding-workframe-1.1.0.tgz`，macOS 或 Linux 上可能是 `/Users/你的名字/dsh-vibe-coding-workframe/dist/vibe-coding-workframe-1.1.0.tgz`。请以你电脑上的实际位置为准。
+3. 可选：把安装包的校验值与 `dist/SHA256SUMS.txt` 核对，确认下载过程中文件没有损坏。不会核对也没关系，直接交给 DSH 里的 AI 助手处理即可。
 
-在仓库根目录运行：
+### 方法一：让 DSH 里的 AI 助手安装（推荐）
 
-```powershell
-npm pack --pack-destination dist
-```
+1. 打开 DSH 桌面版，新建一个会话；如果它询问权限，允许使用插件管理工具。
+2. 把下面这段话复制给 AI，并把两个尖括号及其中的提示换成真实完整路径：
 
-生成的 `dist/vibe-coding-workframe-<version>.tgz` 与仓库内的安装包用法相同；打包步骤不会改动用户工作区。
+   ```text
+   请先阅读这个指南：<docs/AI-INSTALL-AND-USAGE.md 的完整路径>，
+   再按里面的步骤，用 plugin_manager 的 install_bundle 安装这个插件：
+   <dist/vibe-coding-workframe-1.1.0.tgz 的完整路径>
+   安装后请分别加载 ai-dev-workflow 和 debug-workflow，确认两个技能都能正常使用。
+   ```
 
-## 开关、升级与卸载
+3. 根据 AI 的反馈操作：提示已经生效就继续下一步；提示需要重启，就重启 DSH 后新建一个会话。
+4. 对 AI 说：`请加载 ai-dev-workflow 和 debug-workflow，确认能读到内容。` 两个技能都能加载，就说明安装成功。
+5. 如果加载失败，先把原始报错交给 AI，让它阅读 [`docs/AI-INSTALL-AND-USAGE.md`](docs/AI-INSTALL-AND-USAGE.md) 排查；仍然解决不了，再到仓库的 [Issues（问题反馈页）](https://github.com/LIUnw/dsh-vibe-coding-workframe/issues) 提问，并附上 DSH 版本、报错原文和已经尝试过的步骤。
 
-| 操作 | 做法 | 效果 |
-|---|---|---|
-| 停用 | `plugin_manager` `set_bundle`（`vibe-coding-workframe`, enabled:false）或插件页开关 | 两个技能下线；重新启用即恢复 |
-| 升级 | `remove_bundle` 后 `install_bundle` 新的 tgz，再按指南验证 | 用户工作区里的程序、PRD、state 等不受影响 |
-| 卸载 | `plugin_manager` `remove_bundle` | 插件与两个技能移除；已生成的工作区文件不受影响；旧独立副本若仍在会重新生效 |
+> 给进阶用户：核心安装调用是 `plugin_manager({ action: "install_bundle", target: "<安装包完整路径>", enabled: true })`。这是由 DSH 中的 AI 助手执行的工具调用，不是在终端里运行的命令。
 
-## 包结构
+### 方法二：自己从源码生成安装包再安装
 
-```
-vibe-coding-workframe/
-  package.json                   dsh.bundle.patch → cordis.patch.yml；exports ./locale/*.json、./icon
-  cordis.patch.yml               insert: id vibe-coding-workframe, name vibe-coding-workframe
-  index.js                       apply(ctx) → ctx.skills.register(两个技能)
-  locale/zh.json, en.json        meta.title / meta.description（无 detail 文档，详情页回退使用本 README）
-  icon.svg                       36×36 分支流程图图标
-  docs/AI-INSTALL-AND-USAGE.md   给 AI 的安装与使用操作指南
-  skills/ai-dev-workflow/…       SKILL.md + references/ + templates/ + 使用指南.md + README.md + flowchart.html + examples/
-  skills/debug-workflow/…        SKILL.md + references/ + templates/ + README.md
-```
+适合修改了插件源码，或想自己重新打包的人。普通用户不必这样做，按方法一直接使用仓库里已有的安装包即可。
 
-## 开发与打包
+1. 按第五节准备好 Node.js（JavaScript 运行环境），它会自带 npm（Node.js 包管理器）。
+2. 在仓库根目录运行 `npm pack --pack-destination dist`。
+3. 把新生成的 `dist/vibe-coding-workframe-<版本号>.tgz` 当作安装包，按方法一交给 DSH 里的 AI 助手安装并验证。
 
-- 技能源码位于本仓库的 `skills/ai-dev-workflow/` 与 `skills/debug-workflow/`；插件入口、清单和元数据分别是根目录的 `index.js`、`cordis.patch.yml`、`package.json`。
-- 修改技能后同步更新 `package.json` 中的版本号，再运行 `npm pack --pack-destination dist` 重新生成安装包。
-- 打包产物 `dist/vibe-coding-workframe-<version>.tgz` 就是安装包；把它和 `docs/AI-INSTALL-AND-USAGE.md` 放一起即可交付。
-- 限制：仅支持带 `ctx.skills`（`@deepseek-ai/dsh-skill`）的 DSH Host；在本机 DSH `0.3.0-rc.3` 桌面 profile 上验证通过。
-  本插件不自动迁移或删除 `~/.dsh/skills` 下的旧独立副本。
+### 安装后的注意事项
+
+1. 不需要把 `.tgz` 文件解压到 `~/.dsh/skills`，也不需要把两个技能分别复制过去；插件会一起注册它们。
+2. 不要手动修改 DSH 的配置文件，也不要直接修改 DSH 安装目录中的插件文件。以后要调整，请修改仓库源码，重新打包后再安装。
+3. 如果以前把 `ai-dev-workflow` 或 `debug-workflow` 单独复制到过用户主目录下的 `.dsh/skills`，插件版会优先。建议在确认插件版可用后移走旧副本，避免以后两套内容混用；插件不会自动删除它们。
+
+## 四、开关、升级与卸载
+
+以下操作可以在 DSH 的插件页完成，也可以让 DSH 里的 AI 助手通过 `plugin_manager` 完成。需要重启时，按提示重启 DSH 并新建会话。
+
+### 1. 临时停用与重新启用
+
+1. 在 DSH 插件页找到 **Vibe Coding Workframe**，关闭开关。或者对 AI 说：`请停用 vibe-coding-workframe 插件。`
+2. 对应的工具写法是：
+
+   ```text
+   plugin_manager({ action: "set_bundle", target: "vibe-coding-workframe", enabled: false })
+   ```
+
+   把 `false` 改成 `true` 即可重新启用，也可以直接再打开插件页的开关。
+
+3. 停用后两个技能同时下线，重新启用即可恢复。你的程序、需求文档、计划、代码和进度记录都不会被删除。
+
+### 2. 升级到新版本
+
+1. 下载新版本仓库，找到新的安装包，例如 `dist/vibe-coding-workframe-1.2.0.tgz`，复制它的完整路径。
+2. 对 AI 说：`请先移除旧版 vibe-coding-workframe，再安装这个新安装包并验证两个技能：<新安装包的完整路径>。` 如果 DSH 在移除旧版后提示需要重启，请先重启再安装。
+3. 对应的工具写法是先移除、再安装：
+
+   ```text
+   plugin_manager({ action: "remove_bundle", target: "vibe-coding-workframe" })
+   plugin_manager({ action: "install_bundle", target: "<新安装包的完整路径>", enabled: true })
+   ```
+
+4. 安装后按第三节的方法重新加载两个技能确认。工作区里已有的程序、需求文档、进度记录等不受影响，不需要重跑已经完成的步骤。
+
+### 3. 卸载
+
+1. 在 DSH 插件页卸载插件，或者对 AI 说：`请卸载 vibe-coding-workframe 插件。` 对应的工具写法是：
+
+   ```text
+   plugin_manager({ action: "remove_bundle", target: "vibe-coding-workframe" })
+   ```
+
+2. 卸载后，两个技能随插件一起移除。你项目里的文件、已经交付的程序和以前发布的版本都不受影响。
+3. 如果用户主目录下的 `.dsh/skills` 里还留有以前单独复制的 `ai-dev-workflow` 或 `debug-workflow`，卸载插件后它们仍会生效，而且可能是旧版本。想彻底清理，需要另外移走这些旧副本。
+
+## 五、开发与打包
+
+> 只使用插件的话，本节可以跳过。这里面向想修改流程、改进插件或自行发布新版本的人。
+
+### 修改哪里
+
+1. 想修改流程步骤或规则，改 [`skills/ai-dev-workflow/SKILL.md`](skills/ai-dev-workflow/SKILL.md) 或 [`skills/debug-workflow/SKILL.md`](skills/debug-workflow/SKILL.md)；更细的说明在各自的 `references/` 文件夹，输出模板在 `templates/` 文件夹。
+2. 想修改插件怎样被 DSH 加载，改 `index.js`、`cordis.patch.yml` 或 `package.json`。
+3. 想修改插件页的图标或简介，改 `icon.svg` 或 `locale/` 中的 `zh.json`、`en.json`。
+4. 想修改使用说明，改 `README.md` 或 `docs/AI-INSTALL-AND-USAGE.md`。改技能时请同步检查说明文件中的步骤是否仍然正确。
+
+请修改仓库里的源码，不要直接改 DSH 已安装目录中的插件副本；那份副本会在升级或重装时被覆盖。
+
+### 重新打包
+
+1. 在电脑上安装 Node.js（JavaScript 运行环境），它会自带 npm（Node.js 包管理器）。本插件没有第三方依赖，也没有安装脚本和单独的构建步骤，不需要先运行 `npm install`。
+2. 准备发布新版本时，先把 `package.json` 中的 `version` 改成新版本号（例如从 `1.1.0` 改为 `1.1.1`），并同步更新相关说明。
+3. 在仓库根目录打开命令行窗口，运行：
+
+   ```powershell
+   npm pack --pack-destination dist
+   ```
+
+4. 命令会在 `dist` 文件夹生成新的安装包 `vibe-coding-workframe-<版本号>.tgz`。它和仓库原有的安装包用法相同。如果同时维护 `dist/SHA256SUMS.txt`，记得用新安装包重新生成其中的 SHA-256（文件内容校验值）。
+5. 把新安装包按第三节的方法安装到 DSH，确认两个技能都能加载、说明文件能正常读取。仓库目前没有自动测试脚本，因此这一步的实际验证不能省略。
+
+打包只会生成新的安装包，不会改动你的项目文件，也不会自动安装或发布到网上。
+
+# 鸣谢
+
+作者也是个非计算机专业，刚入坑AI的小白。插件、skill及本使用使用说明均有deekseek制作。
+
+灵感来源：B站Up主：@马克的技术工作坊 [我的 AI 编程全流程：如何使用 AI 稳定交付一个高质量的产品](https://www.bilibili.com/video/BV154426xEha/?spm_id_from=333.1387.homepage.video_card.click&vd_source=7fbdb7bb7ac5e950aeabbfbcbaa3b3a3)；及评论区B友：@远隔山川與岛屿；图片作者：@Mr.7y。
+
+感谢以上几位大佬的无私分享！谢谢！

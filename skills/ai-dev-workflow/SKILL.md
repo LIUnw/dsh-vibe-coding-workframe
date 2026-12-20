@@ -226,4 +226,4 @@ G4 批准后，发布智能体才可发布到已批准渠道：例如本次任�
 | 发布检查清单（G4） | `templates/release-checklist.md` |
 | 并行审查的 workflow 脚本示例 | `examples/review-fanout.workflow.js` |
 | 人类使用指南：触发、术语、更新、回滚、G3 推送与 G4 发布 | `使用指南.md` |
-| 规范程序流程图（点节点看执行者/输入/产物/门协议，单文件 SVG，可打印） | `flowchart.html` |
+| 规范程序流程图（位于插件根目录；点节点看执行者/输入/产物/门协议，单文件 SVG，可打印） | `../../flowchart.html` |
