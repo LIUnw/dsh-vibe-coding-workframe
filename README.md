@@ -1,13 +1,11 @@
 # AI许愿式编程工作框架（vibe-coding-workframe）
 
-#dsh-plugin
-
-[`dsh-plugin`](https://github.com/topics/dsh-plugin)
+#dsh-plugin  [`dsh-plugin`](https://github.com/topics/dsh-plugin)
  
 [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.1.0
 
 
->*小白使用AI编程的入门福音，约束AI的工作方向，降低抽奖次数和出金概率。
+>*小白使用AI编程的入门福音，约束AI的工作方向，降低抽奖次数、提高出金概率。
 >第一次使用请尽量看完本说明。*
 
 **AI助手可以帮你写代码，但需要你先说清规则。**
