@@ -235,7 +235,7 @@ dsh-vibe-coding-workframe/
 
 # 鸣谢
 
-作者也是个非计算机专业，刚入坑AI的小白。插件、skill及本使用使用说明均有deekseek制作。
+作者也是个非计算机专业，刚入坑AI的小白。插件、skill及本使用使用说明均由deekseek制作。
 
 灵感来源：B站Up主：@马克的技术工作坊 [我的 AI 编程全流程：如何使用 AI 稳定交付一个高质量的产品](https://www.bilibili.com/video/BV154426xEha/?spm_id_from=333.1387.homepage.video_card.click&vd_source=7fbdb7bb7ac5e950aeabbfbcbaa3b3a3)；及评论区B友：@远隔山川與岛屿；图片作者：@Mr.7y。
 
