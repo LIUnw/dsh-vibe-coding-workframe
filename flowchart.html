@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>AI 开发完整工作流 · 标准程序流程图</title>
+<title>AI 开发与缺陷修复工作流 · 标准程序流程图</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -45,6 +45,13 @@
   .panel-body .empty { color: #8a8a8a; margin-top: 16px; }
   .hintbar { max-width: 1620px; margin: 0 auto 10px; font-size: 12.5px; color: #8a5a1e; }
   .hintbar span { margin-left: 8px; color: #9a9a9a; }
+  .jump { max-width: 1620px; margin: 0 auto 10px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
+  .jump a { display: inline-flex; align-items: center; padding: 4px 12px; border: 1px solid #d7dde5; border-radius: 999px;
+            color: #26435f; background: #f8fafc; text-decoration: none; }
+  .jump a:hover, .jump a:focus-visible { border-color: #8fa9c2; background: #eaf2fb; outline: none; }
+  .jump a.dbg { color: #7a4b00; border-color: #e5c98f; background: #fff8ea; }
+  .sec-sep { max-width: 1620px; margin: 36px auto 22px; border-top: 2px solid #e3e6ea; }
+  .wrap { scroll-margin-top: 12px; }
   .wrap { max-width: 1620px; margin: 0 auto; border: 1px solid #e3e6ea; border-radius: 8px; overflow: auto; background: #fff; }
   svg { display: block; width: 100%; height: auto; }
   .legend { max-width: 1620px; margin: 16px auto 0; display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: center;
@@ -58,13 +65,17 @@
     @page { size: A3 landscape; margin: 8mm; }
     body { padding: 0; }
     .wrap { border: none; overflow: visible; }
-    .panel, .hintbar { display: none !important; }
+    .panel, .hintbar, .jump { display: none !important; }
     .legend, .notes, footer, header { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 <div class="hintbar">点击图中任意节点，查看该阶段的执行者、输入、产物与门协议<span>Esc 关闭</span></div>
+<nav class="jump" aria-label="流程图目录">
+  <a href="#flow">ai-dev-workflow · 开发 / 升版（阶段 0–7）</a>
+  <a class="dbg" href="#flow-debug">debug-workflow · 缺陷修复（D0–D4）</a>
+</nav>
 <div class="wrap"><svg id="flow" width="1680" height="3820" viewBox="0 0 1680 3820" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -176,7 +187,286 @@
   <div><b>审查收敛。</b>修复智能体修完由新的复审智能体看修复 diff；最多 3 轮，仍有新 BLOCKER 就停下来由用户决定：接受风险、换方案或重生成计划。</div>
   <div><b>交付是整套可交付产物，形态按 G1.5。</b>本地产物 = 便携目录 + zip / 安装包 / 部署包 + SHA256SUMS + CHANGELOG + 发布记录；安装器、自动更新、系统服务只在选了才做。只有批准范围内的动作全部成功并核对后，才能按实际结果称为已交付或已发布。</div>
 </div>
-<footer>生成自 ai-dev-workflow v3.4 · 2026-12-20 · 可用浏览器打印为 PDF（A3 横向）。</footer>
+</div>
+<div class="sec-sep" role="separator"></div>
+<div class="wrap"><svg id="flow-debug" width="1680" height="2860" viewBox="0 0 1680 2860" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" role="img" aria-label="debug-workflow 缺陷修复流程图：从已交付程序出现缺陷，经 D0 分诊、D1 复现、D2 定位、D3 修复与回归，到 D4 补丁交付">
+<defs><marker id="arrow-debug" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6570"/></marker></defs>
+<rect x="0" y="0" width="1680" height="2860" fill="#ffffff"/>
+<text x="780" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#12263a">debug-workflow · 缺陷修复流程</text>
+<text x="780" y="92" text-anchor="middle" font-size="14" font-weight="400" fill="#5a6a7c">已交付程序缺陷的完整处理链：D0 分诊 → D1 复现 → D2 定位 → D3 修复与回归 → D4 交付 / 补丁</text>
+<rect x="1240" y="40" width="380" height="208" rx="8" fill="#FBFCFE" stroke="#9db2c8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="1258" y="66" text-anchor="start" font-size="13.5" font-weight="700" fill="#2c4a66">触发对照（输入 = 已交付程序 + 具体缺陷）</text>
+<text x="1258" y="96" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">有 bug / 报错 / 崩溃 / 数据不对 → D0</text>
+<text x="1258" y="116" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">只定位，先别改 → D0 → D2 停</text>
+<text x="1258" y="136" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">打个补丁 / 发修复版 → D4（先确认修复已提交）</text>
+<text x="1258" y="156" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">“修好就行，不用发版” → D4 只交修复记录</text>
+<text x="1258" y="176" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">加功能 / 改需求 → 不是本技能 → ai-dev-workflow</text>
+<text x="1258" y="196" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">只问代码 → 普通对话，不建流程</text>
+<text x="1258" y="216" text-anchor="start" font-size="12" font-weight="400" fill="#35566f">修好要 minor / major / 复杂迁移 → 交回 ai-dev-workflow</text>
+<g class="edges">
+<polyline points="780,172 780,218" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="780,310 780,350" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="780,436 780,478" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="463" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">确认（S1–S4）</text>
+<polyline points="780,590 780,632" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="920,690 1160,690" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="930" y="680" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">不能复现</text>
+<polyline points="780,748 780,790" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="772" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">稳定 / 间歇（含 flaky）</text>
+<polyline points="780,918 780,962" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="980,1025 1160,1025" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="990" y="1014" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">否：ENV / REQ / USAGE</text>
+<polyline points="780,1088 780,1130" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="1112" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">是：CODE / DATA</text>
+<polyline points="550,1205 450,1205 450,852 520,852" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="442" y="1100" text-anchor="end" font-size="11.5" font-weight="400" fill="#41474e">否：继续查（补根因 / RED / 影响面）</text>
+<polyline points="780,1280 780,1325" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="1305" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">是：证据齐全</text>
+<polyline points="780,1437 780,1478" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="780,1570 780,1602" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="640,1665 550,1665" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="632" y="1653" text-anchor="end" font-size="11.5" font-weight="400" fill="#41474e">是</text>
+<polyline points="360,1610 360,1524 510,1524" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="372" y="1516" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">修完复审（≤3 轮）</text>
+<polyline points="780,1728 780,1788" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="1758" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">否：审查通过（MINOR 仅记录）</text>
+<polyline points="940,1850 1150,1850" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="950" y="1840" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">是：命中敏感面</text>
+<polyline points="1385,1900 1385,1940" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="1265,2000 1080,2000 1080,2045 790,2045" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="1172" y="1990" text-anchor="middle" font-size="11.5" font-weight="400" fill="#41474e">否：无阻断项</text>
+<polyline points="780,1912 780,2085" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="1960" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">否：不涉及敏感面</text>
+<circle cx="780" cy="2045" r="3.6" fill="#5b6570"/>
+<polyline points="1385,2060 1385,2100" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="1397" y="2084" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">是：有阻断</text>
+<polyline points="1620,2150 1650,2150 1650,1850 1620,1850" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="620,2145 430,2145" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="525" y="2135" text-anchor="middle" font-size="11.5" font-weight="400" fill="#41474e">是：只交修复记录</text>
+<polyline points="780,2205 780,2270" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="2238" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">否（默认）：准备补丁</text>
+<polyline points="1060,2334 1110,2334" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="1085" y="2324" text-anchor="middle" font-size="11.5" font-weight="400" fill="#41474e">交回</text>
+<polyline points="780,2398 780,2444" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<polyline points="510,2493 425,2493 425,2334 500,2334" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="415" y="2420" text-anchor="end" font-size="11.5" font-weight="400" fill="#41474e">否：退回修正后重过 D4-P（复用发布智能体）</text>
+<polyline points="780,2540 780,2584" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+<text paint-order="stroke" stroke="#ffffff" stroke-width="4" x="792" y="2568" text-anchor="start" font-size="11.5" font-weight="400" fill="#41474e">是：按批准范围交付</text>
+<polyline points="780,2704 780,2744" fill="none" stroke="#5b6570" stroke-width="1.7" marker-end="url(#arrow-debug)"/>
+</g>
+<g class="nodes">
+<g class="node" data-node="dbg-start" tabindex="0" role="button" aria-label="开始：已交付程序出现具体缺陷">
+  <rect x="610" y="120" width="340" height="52" rx="26" fill="#F2F2F2" stroke="#333333" stroke-width="1.8"/>
+
+  <text x="780" y="147" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">开始：已交付程序出现具体缺陷</text>
+</g>
+
+<g class="node" data-node="dbg-d0" tabindex="0" role="button" aria-label="D0 接收与分诊（编排者）">
+  <rect x="535" y="218" width="490" height="92" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="780" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D0 接收与分诊（编排者）</text>
+  <text x="780" y="265" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">建 BUG 单 + debug-state；读 program.md（无则用默认）</text>
+  <text x="780" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">分诊 BUG / REQ / USAGE / ENV；定严重级 S1–S4（默认值 + 理由）</text>
+</g>
+
+<g class="node" data-node="dbg-d0gate" tabindex="0" role="button" aria-label="D0 用户确认严重级（用户门）">
+  <rect x="560" y="350" width="440" height="86" rx="8" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+
+  <text x="780" y="377" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D0 用户确认严重级（用户门）</text>
+  <text x="780" y="397" text-anchor="middle" font-size="12" font-weight="400" fill="#6b5636">编排者给默认值 + 理由；用户确认后才进 D1</text>
+  <text x="780" y="416" text-anchor="middle" font-size="12" font-weight="400" fill="#6b5636">未确认：停在 D0，不派复现</text>
+</g>
+
+<g class="node" data-node="dbg-d1" tabindex="0" role="button" aria-label="D1 复现（复现子智能体）">
+  <rect x="520" y="478" width="520" height="112" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="780" y="505" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D1 复现（复现子智能体）</text>
+  <text x="780" y="525" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">干净环境按用户步骤复现 ≥2 次；最小化步骤；能自动化就写 repro 脚本</text>
+  <text x="780" y="544" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">保存日志 / 截图 / 数据快照；只对数据副本操作，不碰真实数据</text>
+  <text x="780" y="563" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">禁止：改产品代码、在真实数据上试验、把“没复现”说成“没有 bug”</text>
+</g>
+
+<g class="node" data-node="dbg-d1ok" tabindex="0" role="button" aria-label="能复现？">
+  <polygon points="780,632 920,690 780,748 640,690" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="780" y="695" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">能复现？</text>
+  <text x="780" y="713" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6b5636">稳定 / 间歇（flaky）</text>
+</g>
+
+<g class="node" data-node="dbg-d1no" tabindex="0" role="button" aria-label="不能复现（≤2 轮补证据）">
+  <rect x="1160" y="640" width="460" height="100" rx="24" fill="#F2F2F2" stroke="#333333" stroke-width="1.6"/>
+
+  <text x="1390" y="667" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">不能复现（≤2 轮补证据）</text>
+  <text x="1390" y="687" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">差异表 + 已排除项 + 下一步建议</text>
+  <text x="1390" y="706" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">仍不能：疑似 ENV / USAGE，或请用户补数据样本 / 录屏</text>
+</g>
+
+<g class="node" data-node="dbg-d2" tabindex="0" role="button" aria-label="D2 定位根因（诊断子智能体）">
+  <rect x="520" y="790" width="520" height="128" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="780" y="817" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D2 定位根因（诊断子智能体）</text>
+  <text x="780" y="837" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">根因假设 + 证据链：读执行路径、正常 / 异常对比、二分 / git bisect</text>
+  <text x="780" y="856" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">定位到文件 / 函数 / 数据条件；分类 CODE / DATA / ENV / REQ / USAGE</text>
+  <text x="780" y="875" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">写失败测试 RED（名称带 BUG-ID）+ 影响面 + 修复建议</text>
+  <text x="780" y="894" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">不改产品代码；临时探针日志须回退；无证据的假设不进 D3</text>
+</g>
+
+<g class="node" data-node="dbg-rc" tabindex="0" role="button" aria-label="根因分类：CODE / DATA？">
+  <polygon points="780,962 980,1025 780,1088 580,1025" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="780" y="1030" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">根因分类：CODE / DATA？</text>
+  <text x="780" y="1048" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6b5636">ENV / REQ / USAGE → 转出</text>
+</g>
+
+<g class="node" data-node="dbg-rcout" tabindex="0" role="button" aria-label="根因转出：ENV / REQ / USAGE">
+  <rect x="1160" y="960" width="460" height="130" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="1390" y="987" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">根因转出：ENV / REQ / USAGE</text>
+  <text x="1390" y="1007" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">REQ（PRD 没定义 / 定义错）→ 变更单 R-ID → ai-dev-workflow</text>
+  <text x="1390" y="1026" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">USAGE → 说明 + 文档建议；要改交互才进 D3</text>
+  <text x="1390" y="1045" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">ENV → 环境修复清单；必要时 D3 加固</text>
+  <text x="1390" y="1064" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">不是 CODE / DATA 的根因不猜修；本技能不扩需求</text>
+</g>
+
+<g class="node" data-node="dbg-dgate" tabindex="0" role="button" aria-label="诊断门：根因 + RED + 影响面齐全？">
+  <polygon points="780,1130 1010,1205 780,1280 550,1205" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="780" y="1198" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">诊断门：根因 + RED + 影响面齐全？</text>
+  <text x="780" y="1220" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6b5636">缺证据继续查，禁止“猜着修”</text>
+</g>
+
+<g class="node" data-node="dbg-d3" tabindex="0" role="button" aria-label="D3 修复与回归（修复子智能体）">
+  <rect x="505" y="1325" width="550" height="112" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="780" y="1352" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D3 修复与回归（修复子智能体）</text>
+  <text x="780" y="1372" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">先确认失败测试 RED；最小 diff 修复到 GREEN；跑全量测试 + 补回归测试</text>
+  <text x="780" y="1391" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">数据损坏：先备份 → dry-run → 幂等 / 原子修复；提交信息带 BUG-ID</text>
+  <text x="780" y="1410" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">不改需求、不夹带功能或重构；不 push；修复 diff 必须交只读审查</text>
+</g>
+
+<g class="node" data-node="dbg-review" tabindex="0" role="button" aria-label="修复 diff 只读审查（审查子智能体）">
+  <rect x="510" y="1478" width="540" height="92" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="780" y="1505" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">修复 diff 只读审查（审查子智能体）</text>
+  <text x="780" y="1525" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">只审修复 diff（base...HEAD），只看修复范围；S4 也必须审查</text>
+  <text x="780" y="1544" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">skip / only / 注释断言 = BLOCKER；审查者只读，不改代码</text>
+</g>
+
+<g class="node" data-node="dbg-blocker" tabindex="0" role="button" aria-label="有 BLOCKER / MAJOR？">
+  <polygon points="780,1602 920,1665 780,1728 640,1665" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="780" y="1670" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">有 BLOCKER / MAJOR？</text>
+  <text x="780" y="1688" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6b5636">（阻断 / 重要问题）</text>
+</g>
+
+<g class="node" data-node="dbg-fix" tabindex="0" role="button" aria-label="修复智能体（可写）">
+  <rect x="170" y="1610" width="380" height="110" rx="8" fill="#FDECEA" stroke="#C0392B" stroke-width="1.6"/>
+
+  <text x="360" y="1637" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">修复智能体（可写）</text>
+  <text x="360" y="1657" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">只修报告列出的 BLOCKER / MAJOR</text>
+  <text x="360" y="1676" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">修完提交 → 复审 ≤3 轮</text>
+  <text x="360" y="1695" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">超 3 轮由用户决定</text>
+</g>
+
+<g class="node" data-node="dbg-strigger" tabindex="0" role="button" aria-label="安全触发？">
+  <polygon points="780,1788 940,1850 780,1912 620,1850" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="780" y="1855" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">安全触发？</text>
+  <text x="780" y="1873" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6b5636">认证 / 权限 / 注入 / 敏感数据…</text>
+</g>
+
+<g class="node" data-node="dbg-sec" tabindex="0" role="button" aria-label="修复后安全复查（只读）">
+  <rect x="1150" y="1800" width="470" height="100" rx="8" fill="#EAF7EE" stroke="#2E7D32" stroke-width="1.6"/>
+  <line x1="1159" y1="1803" x2="1159" y2="1897" stroke="#2E7D32" stroke-width="1.2"/>
+  <line x1="1611" y1="1803" x2="1611" y2="1897" stroke="#2E7D32" stroke-width="1.2"/>
+
+  <text x="1385" y="1827" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">修复后安全复查（只读）</text>
+  <text x="1385" y="1847" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">认证 / 权限 / 注入 / 敏感数据 / 加密 / 上传下载</text>
+  <text x="1385" y="1866" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">只检查本次修复 diff 与影响面；阻断项必须修</text>
+</g>
+
+<g class="node" data-node="dbg-secok" tabindex="0" role="button" aria-label="有阻断项？">
+  <polygon points="1385,1940 1505,2000 1385,2060 1265,2000" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="1385" y="2005" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">有阻断项？</text>
+</g>
+
+<g class="node" data-node="dbg-secfix" tabindex="0" role="button" aria-label="修复安全阻断项（修复智能体，可写）">
+  <rect x="1150" y="2100" width="470" height="100" rx="8" fill="#FDECEA" stroke="#C0392B" stroke-width="1.6"/>
+
+  <text x="1385" y="2127" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">修复安全阻断项（修复智能体，可写）</text>
+  <text x="1385" y="2147" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">只修安全报告列出的阻断项并提交修复 diff</text>
+  <text x="1385" y="2166" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">修完复审 / 复扫，确认阻断项消除后才能继续</text>
+</g>
+
+<g class="node" data-node="dbg-patchask" tabindex="0" role="button" aria-label="用户明确不要补丁？">
+  <polygon points="780,2085 940,2145 780,2205 620,2145" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+  <text x="780" y="2150" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15263a">用户明确不要补丁？</text>
+  <text x="780" y="2168" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6b5636">（修好就行 / 不用发版）</text>
+</g>
+
+<g class="node" data-node="dbg-onlyfix" tabindex="0" role="button" aria-label="结束：只交修复记录（用户明确不要补丁）">
+  <rect x="30" y="2092" width="400" height="106" rx="24" fill="#F2F2F2" stroke="#333333" stroke-width="1.6"/>
+
+  <text x="230" y="2119" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">结束：只交修复记录（用户明确不要补丁）</text>
+  <text x="230" y="2139" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">BUG 单“修复”节 + 修复提交 + 回归测试</text>
+  <text x="230" y="2158" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">不打包、不发补丁、不声称已发布</text>
+</g>
+
+<g class="node" data-node="dbg-d4" tabindex="0" role="button" aria-label="D4 交付与补丁准备（发布子智能体，默认）">
+  <rect x="500" y="2270" width="560" height="128" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="780" y="2297" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D4 交付与补丁准备（发布子智能体，默认）</text>
+  <text x="780" y="2317" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">patch 只升 x.y.z+1：版本目录 + zip + SHA256SUMS.txt + 用户升级说明</text>
+  <text x="780" y="2336" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">写 CHANGELOG.md（按 BUG-ID）与 .dsh/releases/vX.Y.Z.md</text>
+  <text x="780" y="2355" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">沿用 program.md 打包方式；升级测试（旧数据 → 新版）+ 回滚演练</text>
+  <text x="780" y="2374" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">minor / major、复杂迁移、要改 PRD → 交回 ai-dev-workflow（7b / G4）</text>
+</g>
+
+<g class="node" data-node="dbg-handoff" tabindex="0" role="button" aria-label="交回 ai-dev-workflow（7b / G4）">
+  <rect x="1110" y="2270" width="510" height="128" rx="8" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.6"/>
+
+  <text x="1365" y="2297" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">交回 ai-dev-workflow（7b / G4）</text>
+  <text x="1365" y="2317" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">适用：minor / major 发版、复杂数据迁移、要改 PRD</text>
+  <text x="1365" y="2336" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">加功能 / 用户要求完整 G4 / 要改动需求 → 不自行发布</text>
+  <text x="1365" y="2355" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">由 ai-dev-workflow 的 7b 候选 → G4 人工批准</text>
+</g>
+
+<g class="node" data-node="dbg-d4p" tabindex="0" role="button" aria-label="D4-P 补丁发布批准（轻量 G4，用户门）">
+  <rect x="510" y="2444" width="540" height="96" rx="8" fill="#FFF4E0" stroke="#C77D1A" stroke-width="2"/>
+
+  <text x="780" y="2471" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">D4-P 补丁发布批准（轻量 G4，用户门）</text>
+  <text x="780" y="2491" text-anchor="middle" font-size="12" font-weight="400" fill="#6b5636">核对：版本、CHANGELOG、迁移（若有）、升级测试、回滚、备份</text>
+  <text x="780" y="2510" text-anchor="middle" font-size="12" font-weight="400" fill="#6b5636">用户明确批准前不得称“已发布”；批准后仅本地交付，不 push</text>
+</g>
+
+<g class="node" data-node="dbg-deliver" tabindex="0" role="button" aria-label="交付：本机补丁包 + 升级 / 回滚说明">
+  <polygon points="510,2584 1050,2584 1080,2704 480,2704" fill="#F7F7F7" stroke="#444444" stroke-width="1.6"/>
+  <text x="780" y="2611" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">交付：本机补丁包 + 升级 / 回滚说明</text>
+  <text x="780" y="2632" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">版本目录 / zip + SHA256SUMS.txt + CHANGELOG.md + 发布记录</text>
+  <text x="780" y="2651" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">保留旧版本目录与迁移前备份；升级 / 回滚步骤随包交付</text>
+  <text x="780" y="2670" text-anchor="middle" font-size="12" font-weight="400" fill="#4a5a6b">只在本机交付：不推送远端、不依赖 CI；批准范围外不做</text>
+</g>
+
+<g class="node" data-node="dbg-end" tabindex="0" role="button" aria-label="结束：补丁已在本机交付">
+  <rect x="590" y="2744" width="380" height="56" rx="28" fill="#F2F2F2" stroke="#333333" stroke-width="1.8"/>
+
+  <text x="780" y="2771" text-anchor="middle" font-size="14" font-weight="700" fill="#15263a">结束：补丁已在本机交付</text>
+</g>
+</g>
+</svg></div>
+<div class="legend">
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><rect x="0" y="3" width="46" height="14" rx="7" fill="#F2F2F2" stroke="#333333" stroke-width="1.4"/></svg>开始 / 结束</span>
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><rect x="0" y="3" width="46" height="14" rx="3" fill="#EAF2FB" stroke="#2F6FBA" stroke-width="1.4"/></svg>处理（阶段 / 子智能体）</span>
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><polygon points="23,1 46,10 23,19 0,10" fill="#FFF4E0" stroke="#C77D1A" stroke-width="1.4"/></svg>判断（二选一 / 分支）</span>
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><rect x="0" y="3" width="46" height="14" rx="3" fill="#FFF4E0" stroke="#C77D1A" stroke-width="1.6"/></svg>人工确认门（用户回答）</span>
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><rect x="0" y="3" width="46" height="14" rx="3" fill="#EAF7EE" stroke="#2E7D32" stroke-width="1.4"/><line x1="7" y1="3" x2="7" y2="17" stroke="#2E7D32"/><line x1="39" y1="3" x2="39" y2="17" stroke="#2E7D32"/></svg>子流程</span>
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><polygon points="8,3 46,3 38,17 0,17" fill="#F7F7F7" stroke="#444444" stroke-width="1.4"/></svg>输入 / 输出（产物）</span>
+  <span class="item"><svg width="46" height="20" viewBox="0 0 46 20"><rect x="0" y="3" width="46" height="14" rx="3" fill="#FDECEA" stroke="#C0392B" stroke-width="1.4"/></svg>修复回路</span>
+</div>
+<div class="notes">
+  <div><b>门只由用户开（仅两道用户门）。</b>D0 严重级确认：编排者给默认级别（S1 数据丢失 / 安全 / 全部不可用；S2 核心不可用无绕过；S3 次要或有绕过；S4 体验 / 文案 / 样式）+ 理由，用户确认后才进 D1。D4-P 补丁发布批准：批准前不得称“已发布”；不批准就退回 D4 修正后重过。诊断门是编排者的内部证据门，不是用户门。</div>
+  <div><b>先复现，再定位，再修复。</b>D1 只复现（稳定 / 间歇（含 flaky）都算复现，记录频率与触发条件），D2 只定位并写失败测试 RED，二者始终分开、小 bug 也不合并；D1 / D2 不改产品代码（D2 临时探针日志必须回退）。没有证据的“可能 / 应该是”不能进 D3，禁止“猜着修”。根因 CODE / DATA 进 D3；ENV / REQ / USAGE 转出。</div>
+  <div><b>修复有边界，审查与安全不可跳。</b>最小 diff 修复：先确认 RED，再改到 GREEN；全量测试 + 新增回归测试保留。修复 diff 必须由只读审查子智能体看（S4 也审）；skip / only / 注释断言 = BLOCKER；BLOCKER / MAJOR 修完复审 ≤3 轮，超轮由用户决定。认证、权限、注入、敏感数据、加密、上传下载 → 修复后安全复查（只读），阻断项必须修完复扫。数据修复先备份，脚本默认 dry-run、幂等、原子替换、修后校验。</div>
+  <div><b>默认打补丁，D4-P 批准后只在本机交付。</b>修复后要发 minor / major、复杂数据迁移、改 PRD / 加功能或用户要求完整 G4 → 交回 ai-dev-workflow 的 7b / G4。普通补丁只升 patch（x.y.z+1）：版本目录 + zip + SHA256SUMS + CHANGELOG + 发布记录 + 升级 / 回滚说明；升级测试（旧数据 → 新版，schema 迁移先 dry-run）+ 回滚演练 + 保留旧版本与备份。不推送远端、不依赖 CI。只有用户明确说“不用发版 / 只留修复记录”才只交修复记录。</div>
+  <div><b>debug-workflow 独立可用，交接可选。</b>有 <code>.dsh/program.md</code> 就沿用版本与数据位置；没有就用内置最小默认（程序名、版本、数据位置），不 require ai-dev-workflow 的文件。触发：有 bug / 报错 / 崩溃 / 数据不对 → D0；只定位先别改 → D0 → D2 停；只打补丁 → D4（先确认修复已提交）。根因是 REQ → 写变更单 R-ID 交回 ai-dev-workflow，本技能不扩需求。</div>
+  <div><b>失败重派与产物。</b>同阶段同产物的返工默认复用原智能体（最多 5 轮；根因 / 方案重大变化时新开），子智能体只拿 brief + 文件、看不到对话。产物：BUG 单 <code>.dsh/bugs/BUG-&lt;id&gt;.md</code>、状态 <code>.dsh/runs/&lt;slug&gt;.debug-state.md</code>、可选 <code>scripts/repro/&lt;BUG-ID&gt;.mjs</code>、修复记录（BUG 单“修复”节 + 提交 + 回归测试）、补丁（<code>dist/&lt;name&gt;-vX.Y.Z-&lt;platform&gt;/</code> + zip + 校验和 + 发布记录 + 升级说明）。状态行：<code>阶段：D2 定位 | 智能体：诊断 | 产物：BUG-… + 失败测试 | 下一步：进入修复 | 需要你：否</code>。</div>
+</div>
+<footer>生成自 ai-dev-workflow v3.4 + debug-workflow v0.1 · 2026-12-22 · 可用浏览器打印为 PDF（A3 横向）。</footer>
 <aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-title">
   <div class="panel-head">
     <span class="badge stage" id="panel-kind">节点</span>
@@ -187,6 +477,7 @@
 </aside>
 <script>
 const DETAILS = {"start":{"kind":"起点","title":"开始","agent":"用户 / 编排者","what":["用户提出需求，或从既有程序继续。"],"inputs":[],"outputs":[],"rules":["先看仓库根是否有 <code>.dsh/program.md</code>：没有＝新建，有＝继续。"]},"p0":{"kind":"阶段 0","title":"开工准备","agent":"初始化子智能体","what":["判断新建还是继续。","新建：初始化 git 仓库、写 AGENTS.md、建基线 commit、建 program.md 与 backlog.md。","继续：读回程序状态、版本、打包方式、未完成需求。"],"inputs":["用户需求","仓库现状"],"outputs":["<code>.dsh/program.md</code>","<code>.dsh/backlog.md</code>","<code>AGENTS.md</code>","基线 commit"],"rules":["已有未提交改动不擅自提交，先报告编排者。","项目已是 git 仓库就复用，不重复 init。","AGENTS.md 内容固定：每次改动完成后必须创建一个对应的 commit。"]},"d0":{"kind":"判断","title":"已有 program.md？","agent":"编排者","what":["看仓库根有没有 <code>.dsh/program.md</code>，决定走新建还是继续。"],"inputs":[],"outputs":[],"rules":["有 → 继续：读 program.md / backlog / 最近发布记录。","没有 → 新建：仓库里即使有代码，也按新程序处理，不猜历史。"]},"p0n":{"kind":"阶段 0 · 新建","title":"新建程序","agent":"初始化子智能体","what":["<code>git init -b main</code>，确认 .gitignore。","写 AGENTS.md。","建立基线提交。","建 program.md（版本、打包待定、schemaVersion=1）与 backlog.md。"],"inputs":["用户需求"],"outputs":["git 仓库","<code>AGENTS.md</code>","<code>.dsh/program.md</code>","<code>.dsh/backlog.md</code>"],"rules":[".dsh 下 program/backlog/changes/releases 用 <code>!</code> 例外入库。","基线 commit 后编排者写 state 的基线字段。"]},"p0b":{"kind":"阶段 0 · 继续","title":"继续既有程序","agent":"初始化子智能体","what":["读 program.md、backlog.md、最近一份 <code>.dsh/releases/v*.md</code>。","核对 git status 与当前分支。","把版本、打包方式、数据 schema、未完成 R-ID 写进新 state。"],"inputs":["<code>.dsh/program.md</code>","<code>.dsh/backlog.md</code>","发布记录"],"outputs":["新 run 的 state"],"rules":["不重建、不覆盖既有文件。","有未提交改动先报告，不擅自提交。"]},"p1":{"kind":"阶段 1","title":"需求分析","agent":"需求分析子智能体","what":["只写 what / why，不碰实现。","新增需求先立变更单 R-ID。","PRD 是活文档：追加版本，不另起一份。"],"inputs":["用户需求","变更单（若有）"],"outputs":["<code>.dsh/prds/&lt;slug&gt;.prd.md</code>","<code>.dsh/changes/R-xxx.md</code>（新增需求）"],"rules":["PRD 必选，不允许以“需求很清楚”跳过。","完成后不单设门，直接进 demo。","子智能体的问题经编排者转给用户。"]},"p2":{"kind":"阶段 2","title":"可视化 demo","agent":"demo 子智能体","what":["用假数据做一个单文件、可交互的 HTML，展示需求实现后的样子。","R 角标对应 PRD 条目。","更新已有程序时只演本次 delta 与受影响界面。"],"inputs":["批准前的 PRD"],"outputs":["<code>.dsh/demos/&lt;slug&gt;.html</code>"],"rules":["零外部请求。","要有空态、错误态、加载态。","体积目标 ≤300KB，超过 1MB 要说明。","demo 只做展示，不写真实后端、不连数据库。"]},"g1":{"kind":"门 G1","title":"需求确认门","agent":"编排者 + 用户","what":["打开 demo，对照 PRD 问：PRD 要改吗？demo 对不对？"],"inputs":["PRD","demo"],"outputs":["G1 记录（进 state）"],"rules":["① PRD 不改 → 进 G1.5。","② PRD 要改 → 回阶段 1（复用原智能体，≤5 轮），改完问“批准 / 继续增加或修改”。","③ demo 不对或只是界面/视觉要调 → 回阶段 2（复用 demo 智能体，≤5 轮），PRD 不动。","④ 没回答 → 停在门，不推进。","功能、交互规则、验收标准或全局设计约束变了，才走 ② 先改 PRD。","门只由用户开，编排者不代批。"]},"g15":{"kind":"门 G1.5","title":"打包方式门","agent":"编排者 + 用户","what":["一屏问完：运行时、产物形态、目标平台、体积预算、数据位置、签名。"],"inputs":["PRD","demo"],"outputs":["G1.5 记录（写进 program.md 与计划）"],"rules":["已有程序且打包不变：一句“沿用现有打包方式”确认即可。","换运行时、改单 exe、改数据位置＝核心决策，必须重过 G2。","交付形态不限：便携目录 / 安装器 / 系统服务 / 服务端部署都可，由用户选。"]},"p3":{"kind":"阶段 3","title":"实现规划（增量）","agent":"规划子智能体","what":["输入：PRD + demo + program.md + 变更单（若有）+ 旧计划。","先出变更影响表与复用清单（保留 / 改造 / 新增 / 删除）。","按三档增量修订，不盲目重新生成。","计划要含打包、迁移、回滚、升级与干净环境启动验收。"],"inputs":["PRD","demo","<code>program.md</code>","变更单","旧计划"],"outputs":["<code>.dsh/plans/&lt;slug&gt;.plan.md</code>"],"rules":["<20% 增量修订；20–40% 重写受影响章节、重过 G2；>40% 允许重生成计划。","核心决策（数据模型 / IPC 契约 / 安全边界 / 技术栈）必重过 G2。","删除模块或测试必须写明理由并经用户确认。"]},"g2":{"kind":"门 G2","title":"计划批准门","agent":"编排者 + 用户","what":["批准计划，同时决定本次是否走 TDD。"],"inputs":["计划"],"outputs":["G2 记录 + TDD 有/无（进 state）"],"rules":["批准消息含明确 TDD 指令才走 TDD。","只回 yes / approved / 可以 / prooved → 明确告知“本次不走 TDD”。","计划改动触及核心决策时重过门。"]},"dtdd":{"kind":"判断","title":"批准消息含 TDD 指令？","agent":"编排者","what":["核对批准消息原文，找明确要求（如“请严格使用 tdd-workflow 实施”）。"],"inputs":["用户批准原话"],"outputs":[],"rules":["有 → TDD 子流程。","没有 → 普通实现。","不靠猜、不默认。"]},"tdd":{"kind":"子流程","title":"TDD 循环","agent":"实现子智能体","what":["RED：先写会失败的测试，实际运行确认失败原因正确。","GREEN：写最小实现让它通过。","重构：保持测试全绿。","报告覆盖率。"],"inputs":["计划中的任务与验收项"],"outputs":["测试 + 实现 + 覆盖率报告"],"rules":["顺序不可倒置，禁止先写实现再补测试。","skip / 删测试 / 放宽断言＝违规。","失败回 RED。"]},"p4n":{"kind":"阶段 4","title":"普通实现","agent":"实现子智能体","what":["按计划写代码、补测试、产出验收脚本。","逐任务 commit。"],"inputs":["批准的计划"],"outputs":["代码 + 测试 + <code>scripts/accept/</code>"],"rules":["不擅自重构、不夹带私货。","复用清单外的模块不动。","偏差记录在返回摘要与 state。"]},"p5":{"kind":"阶段 5","title":"通用代码审查（只读）","agent":"审查子智能体","what":["只审已提交的 diff <code>base...HEAD</code>。","查质量、逻辑、回归、兼容。","按 BLOCKER / MAJOR / MINOR / NIT 分级。"],"inputs":["diff","计划","测试结果"],"outputs":["<code>.dsh/reviews/&lt;slug&gt;.review.md</code>"],"rules":["派审查前工作区必须 clean，不 clean 不开始。","审查者不改代码、不提交。","不把实现者的辩解塞给审查者。"]},"d5":{"kind":"判断","title":"有 BLOCKER 或 MAJOR？","agent":"编排者","what":["读审查报告，看阻断级别问题。"],"inputs":["审查报告"],"outputs":[],"rules":["有 → 新开修复智能体，修完再开新复审。","没有 → 进入敏感面判断。","MINOR / NIT 记录即可，不阻断。"]},"fix":{"kind":"修复回路","title":"修复智能体（可写）","agent":"修复子智能体（新开）","what":["逐条修报告列出的 BLOCKER / MAJOR（MINOR 可选）。","修完提交，交回修复 diff。"],"inputs":["审查报告","原 diff"],"outputs":["修复 commit"],"rules":["只修报告列出的问题，不夹带私货。","不能让审查者复审自己的修复。"]},"rev":{"kind":"修复回路","title":"复审智能体（只读）","agent":"复审子智能体（新开）","what":["只看修复 diff + 原问题清单。","确认问题真修、没有引入新问题。"],"inputs":["修复 diff","原问题清单"],"outputs":["复审结论"],"rules":["最多 3 轮；仍有新 BLOCKER → 停下来由用户决定。","结论只写问题与证据，不写“已通过”除非真通过。"]},"d6":{"kind":"判断","title":"命中敏感面？","agent":"编排者","what":["看本次改动是否涉及认证、对外 API、密钥、支付、个人信息、上传下载、SQL / 命令 / 模板执行、反序列化、加密、依赖变更、数据迁移与发布脚本。"],"inputs":["diff","计划"],"outputs":[],"rules":["命中 → 阶段 6 安全复查。","纯 UI 文案、样式 → 跳过并说明。"]},"sec":{"kind":"阶段 6","title":"安全专项复查（只读）","agent":"安全子智能体","what":["按敏感面清单检查。","重点看数据迁移、备份、版本守卫与发布脚本。"],"inputs":["diff","计划","审查报告"],"outputs":["<code>.dsh/reviews/&lt;slug&gt;.security.md</code>"],"rules":["阻断项必须修。","可与阶段 5 并行（两个不同智能体）。"]},"d6b":{"kind":"判断","title":"有阻断项？","agent":"编排者","what":["读安全报告，看有没有必须修的问题。"],"inputs":["安全报告"],"outputs":[],"rules":["有 → 回修复智能体，修完重新复审 / 复扫。","没有 → 进入 7a。"]},"p7a":{"kind":"阶段 7a","title":"代码收尾（按需）","agent":"发布子智能体","what":["修构建错误。","补齐本地提交，确认工作区 clean。","用户明确要求时，在本地合并到 main。"],"inputs":["已通过审查的代码"],"outputs":["本地提交 / 构建结果 /（按需）合并后的 main"],"rules":["不 skip / 删测试 / 放宽类型 / 关 lint。","7a 只做本地收尾：不 push、不开 PR、不建远端；只有用户明确要求时才本地合并。","有新代码时，7a 后停在 G3，不直接跳到 7b；纯发版才跳过 7a 与 G3。","提交或合并 ≠ 发版；发版走 7b 与 G4。"]},"d7b":{"kind":"判断","title":"需要发版？","agent":"编排者 + 用户","what":["这次要不要产出可替换旧版本的新产物？"],"inputs":["代码状态"],"outputs":[],"rules":["否 → 结束（代码已收尾、未发版）；G3 选择仍保留在记录里。","是 → 阶段 7b；有新代码必须先经 G3，纯发版且无新代码可跳过 G3。","G3 选 B 后仍可发本地版本，但 G4 只能按仅本地交付批准；要做 GitHub Release 须先补齐 G3。"]},"end1":{"kind":"终点","title":"结束：代码已收尾","agent":"—","what":["代码已提交到本地（或在本地合并到 main）；若走 G3-A，PR 已创建但未自动合并。本次不发版。"],"inputs":[],"outputs":[],"rules":["state 记为“已结束、未发版”，保留 G3 的选择与 PR 链接（如有）。","G3 选择 A 未合入或选择 B 时，不产生 GitHub Release。"]},"p7b":{"kind":"阶段 7b","title":"产物发布准备（候选）","agent":"发布子智能体","what":["定 semver 版本号，固定候选 commit，按 R-ID 写 CHANGELOG。","数据迁移：备份、dry-run、测试。","按 G1.5 形态准备候选包，做升级测试（旧数据→新版）与干净环境启动/安装测试。","准备回滚方案与发布记录草案，列出拟定渠道、tag、Release 与允许上传的资产清单。"],"inputs":["<code>program.md</code>","代码","旧数据样本"],"outputs":["<code>.dsh/releases/vX.Y.Z.md</code>（待 G4）","按形态的候选产物（便携目录/zip、安装包或部署包）","<code>SHA256SUMS.txt</code>","<code>CHANGELOG.md</code>"],"rules":["只准备候选：G4 前不推 tag、不建 Release、不上传资产。","迁移只增不删、幂等、可 dry-run、迁移前自动备份。","数据版本高于程序时拒绝写入。","旧版必须能读新数据，做不到须 downgrade 或已验证备份恢复。"]},"g4":{"kind":"门 G4","title":"发布批准门（本地 / GitHub Releases）","agent":"编排者 + 用户","what":["检查 7b 汇报的版本、固定候选 commit、变更、迁移与升级验证、候选产物校验和、回滚步骤和拟定发布范围。","明确选择：批准仅本地发布，或批准发布到 GitHub Releases（须列明版本、仓库、tag、Release 与资产清单）；也可退回修改。"],"inputs":["7b 候选产物与发布记录草案","升级/回滚验证结果","G3 选择与源码是否已合入发布分支"],"outputs":["G4 批准原话","批准的版本、候选 commit、渠道、允许动作与资产清单"],"rules":["首次发布且无迁移：可轻量确认，但仍需明确批准版本与范围。已有版本、数据迁移或打包方式变化：必须完整过 G4。","只说“批准”未说范围时先复述渠道、仓库和资产清单确认；批准本地不等于批准对外发布，换范围需重新确认。","批准 GitHub Releases 的前提：源码已经 G3 推到远端并合入发布分支；G4 不补发 G3 授权、不授权合并 PR 或改 main。","G4 前不写远端；G4 未批准或批准范围尚未成功执行并核对时，不得称“已发布”。"]},"out":{"kind":"交付","title":"交付：批准范围内的发布结果","agent":"发布执行子智能体","what":["仅本地：交付产物（便携目录/zip、安装包或部署包）+ SHA256SUMS + CHANGELOG + 发布记录。","GitHub Releases：交付 Release URL、已上传并核对的清单资产、SHA256SUMS 与发布记录。"],"inputs":["G4 明确批准的范围","G4 后交付执行结果"],"outputs":["仅本地：本机可用的交付物","或 GitHub Releases：Release URL 与实际资产清单"],"rules":["交付形态按 G1.5；安装器、自动更新器、系统服务只在选了才做。","按形态做干净环境验证；便携版复制到空目录能启动。","回滚方案与升级测试没验证前不得进入发布批准；只有实际范围内的动作全部成功并核对后才算交付完成。"]},"end2":{"kind":"终点","title":"结束","agent":"—","what":["G4 批准的发布范围已执行并核对：本地交付完成，或 GitHub Releases 已创建并上传清单资产。"],"inputs":[],"outputs":[],"rules":["state 回写版本号、G4 批准范围、发布记录路径与执行证据。","若仅本地则不得声称有远端 Release；未成功核对不得记为已发布。"]},"g3":{"kind":"门 G3","title":"是否推送并开 PR","agent":"编排者 + 用户；选择 A 后由新开的独立发布子智能体执行","what":["7a 完成后汇报分支、提交、验证结果、远端与拟开 PR 的目标分支，停在 G3 让用户选：A 推送并开 PR，B 不推送、保留本地。","A：只推送当前任务分支并创建 <code>任务分支 → 目标分支</code> 的 PR。B：不写任何远端。"],"inputs":["7a 的本地收尾结果","远端与目标分支信息"],"outputs":["PR 链接与提交证据，或保留本地的记录","state 中记录的 G3 选择与授权"],"rules":["只在用户明确选择 A 时授权推送；含糊回答不算授权，停住。","G3 只授权源码 PR，不自动合并、打 tag、建 Release 或上传打包程序。","G3 通过不代表 G4 通过。A 之后可进入 7b；B 仍可发本地版本，但 G4 只能批准仅本地交付。","没有配置远端时不擅自建仓库或 fork。纯发版、没有新代码时跳过 7a 与 G3。"]},"rel":{"kind":"G4 后执行","title":"按批准范围交付 / 发布","agent":"新开的独立发布执行子智能体","what":["核对 G4 批准原话、版本、固定候选 commit、渠道、允许动作与资产清单，以及 GitHub Releases 的源码合并前置。","仅本地：交付候选产物 + 校验和 + 发布记录，不写远端。","GitHub Releases：把版本 tag 指向固定候选 commit（可含版本/CHANGELOG/发布准备提交），创建对应 Release，只上传清单内 zip / 安装包等资产与校验文件，核对结果并把 URL 与证据落盘。","前置不满足或保护规则阻止时停下汇报，不自行扩大授权。"],"inputs":["G4 明确批准及范围","固定候选 commit 与候选产物","已按 G3 推送并合入发布分支的源码"],"outputs":["本地产物交付结果","或版本 tag、GitHub Release URL、资产清单与校验结果","更新后的发布记录与 state"],"rules":["只执行 G4 明确列入的动作：不推功能分支、不合并 PR、不改 main。","安装包/zip 是 Release 附件，不提交进 Git 源码仓库；不上传清单外的安装包、密钥、日志或任何文件。","授权范围全部成功并核对后才记为已发布；失败则如实记录实际结果。批准仅本地时，绝不进行任何远端写入。"]}};
+Object.assign(DETAILS, {"dbg-start":{"kind":"起点","title":"开始：已交付程序出现具体缺陷","agent":"用户 / 编排者","what":["输入 = 已发布（或已交付）程序 + 一个具体缺陷：现象、版本、环境、复现步骤。","只处理缺陷（BUG）；新需求、功能变更、大重构不属于本技能。"],"inputs":["已交付的程序与版本","缺陷现象（报错原文 / 截图 / 日志 / 数据样本）","环境与复现步骤"],"outputs":[],"rules":["先读 <code>.dsh/program.md</code>（若有）确认版本与数据位置；没有就用内置最小默认：程序名、版本、数据位置。","触发入口：有 bug / 报错 / 崩溃 / 数据不对 → D0；只定位先别改 → D0 → D2 停；只打补丁 → D4（先确认修复已提交）。","普通代码问答不建流程；加功能 / 改需求 → ai-dev-workflow。"]},"dbg-d0":{"kind":"阶段 D0","title":"D0 接收与分诊","agent":"编排者（主智能体）","what":["按 <code>templates/bug.md</code> 建 <code>.dsh/bugs/BUG-&lt;id&gt;.md</code>，编号 <code>BUG-YYYYMMDD-NN</code>。","建 <code>.dsh/runs/&lt;slug&gt;.debug-state.md</code> 状态文件。","分诊缺陷类型：BUG / REQ / USAGE / ENV；判断不了就先 D1 复现，用证据再分。","定严重级 S1–S4：给默认级别 + 一句理由，请用户确认。"],"inputs":["用户的一句话 / 截图 / 日志 / 数据样本","<code>.dsh/program.md</code>（若存在）"],"outputs":["<code>.dsh/bugs/BUG-&lt;id&gt;.md</code>","<code>.dsh/runs/&lt;slug&gt;.debug-state.md</code>"],"rules":["BUG 单字段够开工即可；缺的标“待补”，只问阻塞项（版本、复现步骤、数据样本），一次问完，最多追问 2 轮。","严重级：S1 数据丢失 / 安全 / 全部不可用 → 先止损（备份、禁用入口、回滚），但仍要做根因；S2 核心功能不可用无绕过 → 当天处理；S3 次要功能坏或有绕过 → 排期；S4 体验 / 文案 / 样式 → 可并入下次补丁。","转出：需求缺失 → 变更单；使用问题 → 说明 + 文档建议；环境问题 → 环境修复清单。"]},"dbg-d0gate":{"kind":"门 D0","title":"D0 用户确认严重级","agent":"编排者 + 用户","what":["把默认严重级、理由和需要用户回答的问题摆到门前，等用户明确确认。"],"inputs":["BUG 单中的默认严重级 + 理由"],"outputs":["D0 用户确认的严重级（写入 BUG 单 / debug-state）"],"rules":["用户确认后才进 D1；用户不确认就停在 D0，不派复现。","用户门只有两个：D0 严重级确认、D4-P 补丁发布批准；编排者不代批。"]},"dbg-d1":{"kind":"阶段 D1","title":"D1 复现","agent":"复现子智能体","what":["核对环境、版本与数据（写差异表），备份用户数据，只对副本操作。","按用户步骤在干净环境复现 ≥2 次；最小化：删到“再删就不复现”。","能自动化就写 <code>scripts/repro/&lt;BUG-ID&gt;.mjs</code>，一条命令复现。","保存证据：控制台日志、截图、数据前后快照、崩溃栈。"],"inputs":["BUG 单","程序（用户对应版本的产物）","数据副本"],"outputs":["复现结论（稳定 / 间歇 / 不能复现）+ 最小步骤","日志 / 截图 / 数据快照（证据路径）","<code>scripts/repro/&lt;BUG-ID&gt;.mjs</code>（可选）"],"rules":["禁止：改产品代码、在用户真实数据上试验、把“没复现”说成“没有 bug”。","稳定复现或间歇（flaky，记录频率与触发条件）→ D2。","不能复现 → 收集环境 / 版本 / 数据差异，≤2 轮给出结论：疑似 ENV / USAGE，或请用户提供数据样本 / 录屏。"]},"dbg-d1ok":{"kind":"判断","title":"能复现？","agent":"复现子智能体 / 编排者","what":["看 D1 的结果：稳定复现或间歇复现都算复现；不能复现（证据不足）走转出。"],"inputs":["复现结论","复现证据（日志 / 截图 / 数据快照 / 复现脚本）"],"outputs":[],"rules":["稳定复现或间歇（flaky，记录频率与触发条件）→ D2 定位根因。","不能复现 → 收集差异，≤2 轮给结论：疑似 ENV / USAGE，或请用户提供数据样本 / 录屏。","不允许把“没复现”说成“没有 bug”，也不允许绕过复现直接猜修。"]},"dbg-d1no":{"kind":"转出","title":"不能复现：先补证据（≤2 轮）","agent":"复现子智能体 → 编排者","what":["收集环境、版本、数据差异，列出已排除项，给出下一步建议。","2 轮后仍不能复现：结论为疑似 ENV / USAGE，或请用户提供数据样本 / 录屏。"],"inputs":["复现过程的差异表与已排除项"],"outputs":["不能复现结论 + 已收集证据 + 下一步建议"],"rules":["不能把“没复现”说成“没有 bug”。","这是 D1 的合法出口，不是修复；不得跳过去猜修。"]},"dbg-d2":{"kind":"阶段 D2","title":"D2 定位根因","agent":"诊断子智能体","what":["读执行路径（入口 → 分支 → 错误处理）；对比正常 / 异常样本。","二分：版本用 <code>git bisect</code>，数据逐条 / 逐字段，输入看边界值、编码、空值、超长；数据检查 schema、编码、时间戳、并发写、损坏文件。","记录假设表（假设 / 支持证据 / 反证 / 结论）；定位到文件、函数或数据条件。","根因分类：CODE / DATA / ENV / REQ / USAGE，并写证据。","写失败测试（RED，测试名带 BUG-ID，断言期望行为）与影响面、修复建议。"],"inputs":["复现证据","代码、日志、数据副本"],"outputs":["根因 + 证据链","失败测试（RED）","影响面 + 修复建议"],"rules":["禁止：改产品代码（临时探针日志除外，必须回退）、无证据的“可能 / 应该是”、绕过复现直接改。","没有证据的假设不能进 D3。","D1 与 D2 始终分开：复现只负责稳定复现，诊断只负责根因 + RED，小 bug 也不合并。","根因是 REQ → 变更单交回 ai-dev-workflow；USAGE → 说明 + 文档建议；ENV → 环境修复清单（必要时 D3 加固）。"]},"dbg-rc":{"kind":"判断","title":"根因分类：CODE / DATA？","agent":"编排者 / 诊断子智能体","what":["核对诊断子智能体给出的根因分类与证据链。"],"inputs":["根因分类结论与证据链"],"outputs":[],"rules":["CODE（代码逻辑错误）或 DATA（已有数据损坏 / 不兼容）→ 进入诊断门。","ENV / REQ / USAGE → 转出：ENV → 环境修复清单（必要时 D3 加固）；REQ → 变更单 R-ID 交回 ai-dev-workflow；USAGE → 说明 + 文档建议。","根因是 REQ 时本技能不扩需求，写变更单交回 ai-dev-workflow。"]},"dbg-rcout":{"kind":"转出","title":"根因转出：ENV / REQ / USAGE","agent":"编排者","what":["REQ（PRD 没定义或定义错）→ 写变更单 R-ID，交回 ai-dev-workflow；本技能不扩需求。","USAGE（用户操作 / 理解问题）→ 说明 + 文档建议；要改交互才进 D3。","ENV（系统 / 依赖 / 权限差异）→ 环境修复清单；必要时 D3 加固。"],"inputs":["D2 根因分类与证据"],"outputs":["变更单 R-ID / 说明与文档建议 / 环境修复清单"],"rules":["不是 CODE / DATA 的根因不进入 D3 猜修。","ENV 必要时可在 D3 做加固修复，但仍需走后续审查与交付流程。"]},"dbg-dgate":{"kind":"判断","title":"诊断门：根因 + RED + 影响面齐全？","agent":"编排者（内部证据门）","what":["核对 D2 是否已有根因、证据链、失败测试（RED）、影响面与修复建议。","确认 RED 的失败原因与根因一致，不是假 RED。"],"inputs":["D2 的根因、证据链","失败测试（RED）输出","影响面与修复建议"],"outputs":["进入 D3 的放行结论"],"rules":["内部证据门，由编排者把关，不是用户门。","不齐全 → 继续查，补齐根因 / RED / 影响面；没有就继续查，禁止“猜着修”。","齐全 → 进入 D3 修复与回归。"]},"dbg-d3":{"kind":"阶段 D3","title":"D3 修复与回归","agent":"修复子智能体","what":["先确认 D2 的失败测试确实 RED、失败原因与根因一致，再改到 GREEN。","最小 diff 修复：只改与根因相关的代码；一个逻辑修复一个提交，提交信息带 BUG-ID：<code>fix(&lt;scope&gt;): &lt;一句话修复&gt; (BUG-&lt;id&gt;)</code>。","跑全量测试，覆盖率不低于修复前；补回归测试并保留（不许修完删掉）。","数据损坏（DATA）：先备份到 <code>data/backups/&lt;timestamp&gt;/</code>，写修复脚本：默认 dry-run、幂等、原子替换、修后校验。","自检相邻路径；把根因、改动、风险、回滚点写进 BUG 单“修复”节。"],"inputs":["根因、证据链","失败测试（RED）","修复建议与影响面"],"outputs":["最小修复提交（带 BUG-ID）","测试全绿 + 新增回归测试","BUG 单“修复”节"],"rules":["不重构、不加功能、不改需求；必要重构单独说明理由。","不推送远端、不依赖 CI。","修复 diff 必须交给只读审查子智能体；S4 也要审，不可跳过。","安全触发（认证、权限、注入、敏感数据、加密、上传下载）→ 修复后加安全复查。","失败重派：同阶段同产物默认复用原智能体，最多 5 轮；根因 / 方案重大变更新开。"]},"dbg-review":{"kind":"阶段 D3 · 审查","title":"修复 diff 只读审查","agent":"审查子智能体（只读）","what":["只看修复 diff <code>base...HEAD</code>，只看修复范围。","确认根因真被修、回归测试有效、没有引入新问题。","按 BLOCKER / MAJOR / MINOR 分级给出问题与证据。"],"inputs":["修复 diff（base...HEAD）","原 BUG 单与根因","测试结果"],"outputs":["审查报告（问题分级 + 证据）"],"rules":["审查者只读、不改代码、不提交。","所有修复都必须审查，S4 也不跳过。","<code>skip</code> / <code>only</code> / 注释掉断言 = BLOCKER。","BLOCKER / MAJOR 修完复审，最多 3 轮；3 轮后由用户决定。"]},"dbg-blocker":{"kind":"判断","title":"有 BLOCKER / MAJOR？","agent":"编排者","what":["读审查报告，看阻断 / 重要级别问题。"],"inputs":["审查报告"],"outputs":[],"rules":["有 → 修复智能体只修报告列出的问题，修完复审（≤3 轮）。","MINOR 记录即可，不阻断；BLOCKER / MAJOR 必须修完复审。","3 轮后仍有新 BLOCKER → 停下来由用户决定（接受风险 / 换方案 / 重新生成计划等）。"]},"dbg-fix":{"kind":"修复回路","title":"修复智能体（可写）","agent":"修复子智能体","what":["只修审查报告列出的 BLOCKER / MAJOR（MINOR 可选）。","修完提交，交回复审。"],"inputs":["审查报告","原修复 diff"],"outputs":["修复 commit","新的修复 diff"],"rules":["只修报告列出的问题，不夹带私货。","复审最多 3 轮；超 3 轮或仍有新 BLOCKER 由用户决定。","修完还要回到只读审查，不能自己宣布通过。"]},"dbg-strigger":{"kind":"判断","title":"安全触发？","agent":"编排者","what":["看修复及影响面是否涉及认证、权限、注入、敏感数据、加密、上传下载。"],"inputs":["修复 diff","根因与影响面"],"outputs":[],"rules":["触发 → 安全复查（只读）。","不涉及 → 由编排者说明原因并跳过，进入“是否要补丁”的判断。"]},"dbg-sec":{"kind":"子流程","title":"修复后安全复查（只读）","agent":"安全子智能体（只读）","what":["按敏感面清单检查修复 diff 与影响面：认证、权限、注入、敏感数据、加密、上传下载。","给出阻断项与证据；阻断项必须修。"],"inputs":["修复 diff","根因与影响面"],"outputs":["安全复查报告"],"rules":["安全复查只读，不改代码。","阻断项必须修；修完重新复查，必要时重新审查。","安全触发不可省略；不触发时由编排者说明原因并跳过。"]},"dbg-secok":{"kind":"判断","title":"有阻断项？","agent":"编排者","what":["读安全复查报告，看是否还有必须修的阻断项。"],"inputs":["安全复查报告"],"outputs":[],"rules":["有 → 修复安全阻断项（可写），修完复扫 / 复审。","没有 → 进入“是否要补丁”的判断。"]},"dbg-secfix":{"kind":"修复回路","title":"修复安全阻断项（可写）","agent":"修复子智能体","what":["只修安全报告列出的阻断项并提交修复 diff。","修完交回安全复查（复扫），必要时重新做只读审查。"],"inputs":["安全复查报告"],"outputs":["修复 commit / 新 diff"],"rules":["只修安全阻断项，不扩大范围。","修完必须复扫，确认阻断项消除后才能继续。"]},"dbg-patchask":{"kind":"判断","title":"用户明确不要补丁？","agent":"编排者 + 用户","what":["确认用户是否明确说“修好就行 / 不用发版 / 只留修复记录”。"],"inputs":["用户原话 / 选择"],"outputs":[],"rules":["是：只交修复记录（BUG 单修复节 + 修复提交 + 回归测试），不发补丁。","否（默认）：D4 准备 patch 补丁并过 D4-P。","只有用户明确说“不用发版 / 不用补丁”才跳过补丁；不默认跳过。"]},"dbg-onlyfix":{"kind":"终点","title":"结束：只交修复记录","agent":"编排者","what":["用户明确不要补丁时，只交付修复记录：BUG 单“修复”节 + 修复提交 + 回归测试。"],"inputs":["修复提交与回归测试","BUG 单"],"outputs":["修复记录（BUG 单 + 提交）"],"rules":["不打包、不发补丁、不声称已发布。","后续用户若要补丁，可从已提交的修复进入 D4（先确认修复已提交）。"]},"dbg-d4":{"kind":"阶段 D4","title":"D4 交付与补丁准备（默认）","agent":"发布子智能体","what":["默认出 patch 补丁：semver 只升 patch（<code>x.y.z+1</code>）。","写 CHANGELOG.md（按 BUG-ID）与 <code>.dsh/releases/vX.Y.Z.md</code>（修复内容、影响、回滚）。","沿用 program.md 记录的打包方式；复制到空目录启动验证，不带 node_modules、缓存、测试数据。","升级测试：用上一版数据跑新版；若 schema 变化：备份 → 迁移 dry-run → 迁移 → 失败恢复。","回滚演练：保留旧版本目录 + 迁移前数据备份，写清恢复步骤；写用户升级说明（三步以内）。"],"inputs":["修复提交","版本号","CHANGELOG 草稿"],"outputs":["<code>dist/&lt;name&gt;-vX.Y.Z-&lt;platform&gt;/</code> + zip","<code>SHA256SUMS.txt</code>","<code>CHANGELOG.md</code>","<code>.dsh/releases/vX.Y.Z.md</code>","用户升级说明 + 回滚步骤"],"rules":["只打包与写记录：不改代码、不推送远端。","minor / major 发版、复杂数据迁移、要改 PRD / 加功能、用户要求完整 G4 → 不自行发布，交回 ai-dev-workflow 的 7b / G4。","数据修复脚本支持 dry-run 且幂等。","D4-P 批准前不得称“已发布”。"]},"dbg-handoff":{"kind":"转出","title":"交回 ai-dev-workflow（7b / G4）","agent":"编排者 → ai-dev-workflow","what":["修复后需要发 minor / major 版本，或迁移复杂、要改 PRD / 加功能 / 用户要求完整 G4 时，交回 ai-dev-workflow 的 7b / G4 继续。"],"inputs":["修复提交与根因结论"],"outputs":["ai-dev-workflow 的 7b 候选 → G4 批准"],"rules":["D4 不自行发布这些类型。","debug-workflow 独立可用；不 require ai-dev-workflow 的文件。","根因是 REQ → 写变更单 R-ID 交回 ai-dev-workflow，本技能不扩需求。"]},"dbg-d4p":{"kind":"门 D4-P","title":"D4-P 补丁发布批准（轻量 G4）","agent":"编排者 + 用户","what":["按 <code>templates/release-checklist.md</code> 逐项核对：版本、CHANGELOG、迁移（若有）、升级测试、回滚、备份。","把补丁候选、验证结果、升级与回滚步骤摆到用户面前，等用户明确批准。"],"inputs":["D4 补丁候选与发布记录草案","升级 / 回滚演练结果"],"outputs":["D4-P 用户批准原话（写入 debug-state）"],"rules":["用户明确批准前不得称“已发布”；批准后仅本地交付，不推送远端。","批准则交付；不批准则退回 D4 按用户反馈修正后重过 D4-P（复用发布智能体）。","补丁只升 patch；涉及 schema 变更必须迁移测试 + 回滚方案。"]},"dbg-deliver":{"kind":"交付","title":"交付：本机补丁包 + 升级 / 回滚说明","agent":"发布子智能体","what":["交付版本目录 / zip + SHA256SUMS.txt + CHANGELOG.md + .dsh/releases/vX.Y.Z.md + 用户升级说明。","保留旧版本目录与迁移前数据备份；写清回滚步骤。","更新 BUG 单与发布记录状态；把版本、批准原话与交付证据写回 debug-state。"],"inputs":["D4-P 批准","D4 补丁候选与验证结果"],"outputs":["本机可用的补丁包（版本目录 / zip）与校验和","CHANGELOG、发布记录、升级 / 回滚说明"],"rules":["只在本机交付：不推送远端、不依赖 CI。","提交信息带 BUG-ID；补丁只升 patch。","只有批准范围内的动作全部成功并核对后，才能称“已交付”。"]},"dbg-end":{"kind":"终点","title":"结束：补丁已在本机交付","agent":"—","what":["D4-P 批准的补丁已在本机交付并核对：补丁包 + 校验和 + 发布记录 + 升级 / 回滚步骤。"],"inputs":[],"outputs":[],"rules":["debug-state 与 BUG 单已更新。","若用户只要求修复记录，走另一条终点：只交修复记录，不发补丁。","不声称已推送 / 已发布到远端。"]}});
 (function () {
   const panel = document.getElementById('panel');
   const body = document.getElementById('panel-body');
@@ -199,7 +490,9 @@ const DETAILS = {"start":{"kind":"起点","title":"开始","agent":"用户 / 编
     '阶段 2': 'stage', '阶段 3': 'stage', '阶段 4': 'stage', '阶段 5': 'stage', '阶段 6': 'stage',
     '阶段 7a': 'stage', '阶段 7b': 'stage', '门 G1': 'gate', '门 G1.5': 'gate', '门 G2': 'gate', '门 G3': 'gate',
     '门 G4': 'gate', 'G4 后执行': 'stage', '判断': 'dec', '子流程': 'sub', '修复回路': 'fix',
-    '起点': 'term', '终点': 'term', '交付': 'io', '处理': 'stage' };
+    '起点': 'term', '终点': 'term', '交付': 'io', '处理': 'stage',
+    '阶段 D0': 'stage', '阶段 D1': 'stage', '阶段 D2': 'stage', '阶段 D3': 'stage', '阶段 D3 · 审查': 'stage',
+    '阶段 D4': 'stage', '门 D0': 'gate', '门 D4-P': 'gate', '转出': 'term' };
 
   const list = a => (a && a.length) ? '<ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
 
