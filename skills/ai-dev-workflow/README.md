@@ -115,7 +115,7 @@ G1 的常见分支：功能没异议、只是界面/视觉要调——只让 dem
 流程里有五道人工门，而 DSH 的 `workflow` 工具一旦启动就不再接受中途提问。因此：
 
 - **流程骨架 = skill**：由对话驱动，每道门都能真的停下来等人；每个阶段由编排者单独派一个子智能体。
-- **可并行的一段 = workflow 脚本**：代码审查按文件 fan-out，见 `examples/review-fanout.workflow.js`（它是 `workflow` 工具 `script` 参数的内容，不是可执行模块）。阶段 5/6 也可以由编排者并行起两个只读子智能体。
+- **可并行的一段 = workflow 脚本（仅在适用时）**：当前 DSH 只在用户明确要求 workflow，或属于大规模多智能体编排时才使用 `workflow`；一两个委派优先普通 `subagent`。确需大规模按文件 fan-out 时，才把 `examples/review-fanout.workflow.js` 作为 `workflow` 工具 `script` 参数的内容使用（不是可执行模块）。阶段 5/6 只是 2–3 个只读审查角色时，由编排者直接并行启动普通 `subagent`，不要套 `workflow`。
 
 ## 6. 目录结构
 
@@ -144,7 +144,7 @@ ai-dev-workflow/
 │   ├── program-template.md        # program.md：长期程序状态
 │   └── release-checklist.md       # G4 发布检查清单
 └── examples/
-    └── review-fanout.workflow.js  # 审查阶段并行 fan-out 示例
+    └── review-fanout.workflow.js  # 仅适用时的审查并行 fan-out 示例
 ```
 
 技能本身只写规则和模板，不自动执行；实际派发由当前会话用 `subagent` 完成。

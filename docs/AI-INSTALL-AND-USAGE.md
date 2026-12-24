@@ -1,6 +1,6 @@
 # vibe-coding-workframe-安装与使用指南（给 AI 助手）
 
-> **读者**：在 DeepSeek Harness（DSH）里拿到 `vibe-coding-workframe-1.1.0.tgz` 与本文件的 AI 助手。
+> **读者**：在 DeepSeek Harness（DSH）里拿到 `vibe-coding-workframe-1.2.0.tgz` 与本文件的 AI 助手。
 > **目标**：用 DSH 的 `plugin_manager` 安装插件、验证两个技能真的可用，并按用户请求正确加载与执行技能。
 > 本文档只说“怎么做”；技能内容本身以加载到的 `SKILL.md` 为准。
 
@@ -8,7 +8,7 @@
 
 | 文件 / 能力 | 说明 |
 |---|---|
-| `dist/vibe-coding-workframe-1.1.0.tgz` | 插件安装包（`npm pack` 产物）。一个 Host-only 的 DSH 组合包，含 `ai-dev-workflow` 与 `debug-workflow` 两个技能及全部资源。无依赖、无安装脚本、无构建步骤 |
+| `dist/vibe-coding-workframe-1.2.0.tgz` | 插件安装包（`npm pack` 产物）。一个 Host-only 的 DSH 组合包，含 `ai-dev-workflow` 与 `debug-workflow` 两个技能及全部资源。无依赖、无安装脚本、无构建步骤 |
 | `docs/AI-INSTALL-AND-USAGE.md`（本文件，包内同一份） | 安装、验证、使用、升级、排查的操作步骤 |
 | `SHA256SUMS.txt`（若与 tgz 同目录） | tgz 的 SHA-256，可用来核对安装包没传坏 |
 
@@ -17,14 +17,14 @@
 
 ## 2. 安装前检查
 
-1. **找到安装包**：从 [dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe) 克隆或下载解压后，安装包位于 `dist/vibe-coding-workframe-1.1.0.tgz`。用文件工具确认存在，并记下它的**绝对路径**。
-   PowerShell 示例：`Get-Item .\dist\vibe-coding-workframe-1.1.0.tgz`。
-   如有 `SHA256SUMS.txt`：`Get-FileHash .\dist\vibe-coding-workframe-1.1.0.tgz -Algorithm SHA256` 与记录比对，不一致就停下来告诉用户。
+1. **找到安装包**：从 [dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe) 克隆或下载解压后，安装包位于 `dist/vibe-coding-workframe-1.2.0.tgz`。用文件工具确认存在，并记下它的**绝对路径**。
+   PowerShell 示例：`Get-Item .\dist\vibe-coding-workframe-1.2.0.tgz`。
+   如有 `SHA256SUMS.txt`：`Get-FileHash .\dist\vibe-coding-workframe-1.2.0.tgz -Algorithm SHA256` 与记录比对，不一致就停下来告诉用户。
 2. **确认工具与权限**：需要 `plugin_manager` 工具（要求完整权限；低权限时会询问审批，审批不可用则如实报告，**不要绕过**，也不要改用 shell 手写 profile 文件）。
 3. **看看是否已安装**：`plugin_manager({ action: "list_bundles", target: "vibe-coding-workframe" })`（或列全部后查找）。
    - 若同版本已 installed 且 enabled：跳到第 4 节验证（`install_bundle` 对已安装的 spec 会返回 `already-installed`，不会重载）。
    - 若已装旧版本：先按第 7 节升级。
-4. 不需要检查 DSH 版本号；本包在 DSH `0.3.0-rc.3` 桌面 profile 上测试通过，只要求宿主有 `ctx.skills`（`@deepseek-ai/dsh-skill`）。
+4. 不需要检查 DSH 版本号；本包在 DSH `0.3.0-rc.5` 桌面 profile 上测试通过，只要求宿主有 `ctx.skills`（`@deepseek-ai/dsh-skill`）。
 
 ## 3. 安装（只走 plugin_manager）
 
@@ -33,7 +33,7 @@
 ```
 plugin_manager({
   action: "install_bundle",
-  target: "<安装包的绝对路径，例如 D:\path\to\dist\vibe-coding-workframe-1.1.0.tgz>",
+  target: "<安装包的绝对路径，例如 D:\path\to\dist\vibe-coding-workframe-1.2.0.tgz>",
   enabled: true
 })
 ```
@@ -82,7 +82,7 @@ plugin_manager({
 `debug-workflow` 摘要：D0 接单（BUG-ID、严重级别默认值，先与用户确认）→ D1 复现（原始 RED 证据）→ **诊断确认门** → D2 定位根因 → D3 修复与回归（通用审查必选，安全审查按触发）→ D4 补丁交付（默认发补丁，**D4-P 补丁批准**由用户答复）。
 
 执行纪律（详见各自 SKILL.md 的硬规则）：
-- 每个阶段由**独立子智能体**执行：主智能体用 `subagent` 派新智能体并给它自包含的 brief；同一阶段/同一产物的返工优先**复用原智能体**（默认上限 5 轮，重大变更才新开）；主智能体不改代码、不篡改子智能体结论，只做编排、守门与验收。
+- 每个阶段由**独立子智能体**执行：主智能体用 `subagent` 派新智能体并给它自包含的 brief。新派发必填 `description`（3–5 个词的短展示描述）和 `prompt`（自包含 brief）；可选 `name` 只能含小写字母、数字、连字符，以字母开头，不超过 32 字符，不叫 `lead`，在本会话创建的子智能体中唯一，拿不准就省略。同一阶段/同一产物的返工优先用 `send_message` **复用原智能体**（必填原智能体名 `agent` 与增量 `message`，默认上限 5 轮，重大变更才新开）；主智能体不改代码、不篡改子智能体结论，只做编排、守门与验收。
 - **门只能由用户回答**：编排者不得代答、不得把沉默当批准。到门就停下，把选项用两三行说清，等用户回复。
 - 技能里的相对资源路径以加载结果给出的资源基目录为准（插件包里的 `skills/<技能名>/`）；不要让用户或自己去 `~/.dsh/skills` 找它们，除非那里恰好是安装来源。
 - 流程产物（PRD、demo、计划、state、审查报告、发布记录）写到**用户工作区**自己的 `.dsh/` 等约定位置，**不要写进插件包**。
@@ -127,9 +127,9 @@ plugin_manager({
 ## 10. 包内结构（排障用）
 
 ```
-vibe-coding-workframe-1.1.0.tgz
+vibe-coding-workframe-1.2.0.tgz
 └─ package/
-   ├─ package.json          name=vibe-coding-workframe, version=1.1.0, dsh.bundle.patch=./cordis.patch.yml
+   ├─ package.json          name=vibe-coding-workframe, version=1.2.0, dsh.bundle.patch=./cordis.patch.yml
    ├─ cordis.patch.yml      insert: id=vibe-coding-workframe, name='vibe-coding-workframe'
    ├─ index.js              apply(ctx)：读取 skills/<name>/SKILL.md，ctx.skills.register(两者)
    ├─ locale/zh.json|en.json   meta.title / meta.description

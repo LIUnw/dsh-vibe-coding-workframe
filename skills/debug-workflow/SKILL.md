@@ -27,6 +27,8 @@ description: 处理已发布程序的缺陷：接单 → 复现 → 定位根因
 
 子智能体看不到对话，只拿到 brief + 文件。
 
+编排者新派阶段用 `subagent`：必填 `description`（3–5 个词的短展示描述，用用户当前语言）与 `prompt`（自包含 brief）；可选 `name` 只能包含小写字母、数字、连字符，以字母开头，1–32 个字符，不叫保留名 `lead`，并在本会话创建的子智能体中唯一；拿不准就省略 `name`。同阶段同产物返工用 `send_message`，必填 `agent`（原智能体名，取自 `subagent` 返回值或 `list_agents`）与 `message`（增量 brief）。
+
 ## 流程 D0–D4
 
 ```

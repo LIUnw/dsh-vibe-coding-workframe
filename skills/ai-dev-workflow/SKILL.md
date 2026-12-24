@@ -24,6 +24,8 @@ description: 按固定流程开发软件：开工初始化/继续（git + AGENTS
 
 **一次一用，返工除外**：每个阶段启动新的 `subagent`（含阶段 0），不复用上一阶段的智能体，也不用 `subagent_fork` 继承本会话。审查发现问题后的修复，新开一个实现智能体，再新开一个复审智能体——不让审查者复审自己的修复。唯一例外：同一阶段、同一产物的增量返工（PRD 改版、demo 调整、计划修改、验收补做）复用原智能体，按硬规则 1 执行。
 
+**调用要求**：新派发用 `subagent`，必填 `description`（3–5 个词的短展示描述，用用户当前语言）与 `prompt`（自包含 brief）；`name` 可选，须遵守下面的命名规则。同阶段返工用 `send_message`，必填 `agent`（原智能体名）与 `message`（增量 brief）。命名和参数细则见 `references/handoff.md`。
+
 ## 流程总览
 
 ```text
@@ -92,7 +94,7 @@ description: 按固定流程开发软件：开工初始化/继续（git + AGENTS
 
 1. **读状态**：`.dsh/runs/<slug>.state.md` + 上一阶段产物（继续模式还要读 `program.md`、`backlog.md`、最近发布记录）。
 2. **写 brief**：按下文"交接与状态"补全，落到临时文件或直接作为 prompt。
-3. **启动**：`subagent`（可命名 `<stage>-<slug 短名>`），prompt 即 brief；跨阶段不复用旧智能体，同阶段返工按硬规则 1 复用（`send_message`）。
+3. **启动**：用 `subagent` 新派发，必填 `description`（3–5 个词的短展示描述，用用户当前语言）和 `prompt`（自包含 brief）；可选 `name` 用 `<stage>-<slug 短名>`，须以小写字母开头、仅含小写字母/数字/连字符、不超过 32 字符、不叫 `lead`，并在本会话创建的子智能体中唯一；拿不准就省略 `name`，由 DSH 自动命名。跨阶段不复用旧智能体；同阶段返工按硬规则 1 用 `send_message` 复用：必填 `agent`（原智能体名）与 `message`（增量 brief）。
 4. **收结果**：只收 ≤15 行摘要（产物路径、结论、自检、未决）。
 5. **验收**：查文件、跑命令、核对结论；通过才更新状态。
 6. **交接**：更新 state，向用户报状态行；到门就停下等批准。
@@ -224,6 +226,6 @@ G4 批准后，发布智能体才可发布到已批准渠道：例如本次任�
 | 变更单模板 | `templates/change-request.md` |
 | 程序状态模板（`program.md`） | `templates/program-template.md` |
 | 发布检查清单（G4） | `templates/release-checklist.md` |
-| 并行审查的 workflow 脚本示例 | `examples/review-fanout.workflow.js` |
+| 并行审查的 workflow 脚本示例（仅用户明确要求 workflow 或大规模多智能体编排时使用） | `examples/review-fanout.workflow.js` |
 | 人类使用指南：触发、术语、更新、回滚、G3 推送与 G4 发布 | `使用指南.md` |
 | 规范程序流程图（位于插件根目录；点节点看执行者/输入/产物/门协议，单文件 SVG，可打印） | `../../flowchart.html` |

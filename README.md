@@ -2,7 +2,7 @@
 
 #dsh-plugin  [`dsh-plugin`](https://github.com/topics/dsh-plugin)
  
-[GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.1.0
+[GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.2.0
 
 
 >*小白使用AI编程的入门福音，约束AI的工作方向，降低抽奖次数、提高出金概率。
@@ -18,6 +18,21 @@
 1. 按第三节的「安装环境要求与安装方式」安装插件。
 2. 在 DSH 里新建一个会话，直接点名技能并说出你的目标。例如开发新程序时说：`用 ai-dev-workflow 帮我做一个“本地便签”，需求是：新建、编辑、搜索、本地保存。` 修复已有程序时说：`用 debug-workflow 修一个问题：便签搜索中文时没有结果，英文正常，版本是 1.0.0。`
 3. AI 会按流程一步步处理，在需要你决定时停下来提问。你不需要先懂代码，只要回答它的问题；想了解过程中会发生什么，继续往下看。
+
+## 更新日志
+
+### v1.2.0 · 2026-12-24
+
+**适配 DSH `0.3.0-rc.5`**
+
+- 修正两个技能中 `subagent` 与 `send_message` 的调用说明：新阶段派发必填 `description` 和 `prompt`，`name` 改为可选并补充命名规则；同一阶段的返工通过 `send_message` 复用原智能体。
+- 明确 `workflow` 示例仅用于用户明确要求 `workflow` 或大规模多智能体编排的场景；一两个普通委派直接并行启动只读子智能体即可。
+- 同步更新技能规则、README 和安装说明，并重新打包为 `vibe-coding-workframe-1.2.0.tgz`，附带 SHA-256 校验值。
+
+### v1.1.0 · 2026-12-20
+
+- 首次发布。包含 `ai-dev-workflow`（新程序、新功能、升版）和 `debug-workflow`（修复已交付程序的问题）两个技能。
+- 提供 DSH 插件安装包、使用说明和可交互流程图。
 
 ## 一、插件和两个技能
 
@@ -100,7 +115,7 @@ dsh-vibe-coding-workframe/
 ├── docs/
 │   └── AI-INSTALL-AND-USAGE.md    给 AI 助手看的安装、验证和排错步骤
 ├── dist/
-│   ├── vibe-coding-workframe-1.1.0.tgz  可直接安装的插件包
+│   ├── vibe-coding-workframe-1.2.0.tgz  可直接安装的插件包
 │   └── SHA256SUMS.txt             安装包的校验值，用于确认文件完整
 ├── skills/
 │   ├── ai-dev-workflow/           开发技能
@@ -122,14 +137,17 @@ dsh-vibe-coding-workframe/
 
 ### 环境要求
 
-1. **DSH 桌面版。** 需要带插件管理工具 `plugin_manager` 和技能注册能力（`ctx.skills`）的 DSH。当前版本已在 DSH `0.3.0-rc.3` 桌面版验证通过，其他版本未验证。
+1. **DSH 桌面版。** 需要带插件管理工具 `plugin_manager` 和技能注册能力（`ctx.skills`）的 DSH。当前版本已在 DSH `0.3.0-rc.5` 桌面版验证通过，其他版本未验证。
 2. **插件管理权限。** 安装、停用、升级和卸载都通过 `plugin_manager` 完成，需要给 DSH 完整权限，或在它询问时由你批准。
 3. **普通安装不需要额外环境。** 直接使用仓库里的安装包即可，不用另外安装 Node.js（JavaScript 运行环境）或第三方库。插件本身不访问网络，也不会改动你已有项目中的文件。
 
 ### 安装前的准备
 
-1. 打开 [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe)。不会用 Git 的，点击页面上的 **Code → Download ZIP**（下载压缩文件）并解压；会用 Git 的，也可以运行 `git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git`。
-2. 找到安装包 `dist/vibe-coding-workframe-1.1.0.tgz`，复制它的完整路径，也就是从磁盘根目录开始的位置。例如 Windows 上可能是 `D:\Tools\dsh-vibe-coding-workframe\dist\vibe-coding-workframe-1.1.0.tgz`，macOS 或 Linux 上可能是 `/Users/你的名字/dsh-vibe-coding-workframe/dist/vibe-coding-workframe-1.1.0.tgz`。请以你电脑上的实际位置为准。
+1. 打开 [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe)。不会用 Git 的，点击页面上的 **Code → Download ZIP**（下载压缩文件）并解压；会用 Git 的，也可以运行
+```
+git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git
+```
+2. 找到安装包 `dist/vibe-coding-workframe-1.2.0.tgz`，复制它的完整路径，也就是从磁盘根目录开始的位置。例如 Windows 上可能是 `D:\Tools\dsh-vibe-coding-workframe\dist\vibe-coding-workframe-1.2.0.tgz`，macOS 或 Linux 上可能是 `/Users/你的名字/dsh-vibe-coding-workframe/dist/vibe-coding-workframe-1.2.0.tgz`。请以你电脑上的实际位置为准。
 3. 可选：把安装包的校验值与 `dist/SHA256SUMS.txt` 核对，确认下载过程中文件没有损坏。不会核对也没关系，直接交给 DSH 里的 AI 助手处理即可。
 
 ### 方法一：让 DSH 里的 AI 助手安装（推荐）
@@ -140,7 +158,7 @@ dsh-vibe-coding-workframe/
    ```text
    请先阅读这个指南：<docs/AI-INSTALL-AND-USAGE.md 的完整路径>，
    再按里面的步骤，用 plugin_manager 的 install_bundle 安装这个插件：
-   <dist/vibe-coding-workframe-1.1.0.tgz 的完整路径>
+   <dist/vibe-coding-workframe-1.2.0.tgz 的完整路径>
    安装后请分别加载 ai-dev-workflow 和 debug-workflow，确认两个技能都能正常使用。
    ```
 
@@ -183,7 +201,7 @@ dsh-vibe-coding-workframe/
 
 ### 2. 升级到新版本
 
-1. 下载新版本仓库，找到新的安装包，例如 `dist/vibe-coding-workframe-1.2.0.tgz`，复制它的完整路径。
+1. 下载新版本仓库，找到新的安装包，例如 `dist/vibe-coding-workframe-1.3.0.tgz`，复制它的完整路径。
 2. 对 AI 说：`请先移除旧版 vibe-coding-workframe，再安装这个新安装包并验证两个技能：<新安装包的完整路径>。` 如果 DSH 在移除旧版后提示需要重启，请先重启再安装。
 3. 对应的工具写法是先移除、再安装：
 
@@ -221,14 +239,14 @@ dsh-vibe-coding-workframe/
 ### 重新打包
 
 1. 在电脑上安装 Node.js（JavaScript 运行环境），它会自带 npm（Node.js 包管理器）。本插件没有第三方依赖，也没有安装脚本和单独的构建步骤，不需要先运行 `npm install`。
-2. 准备发布新版本时，先把 `package.json` 中的 `version` 改成新版本号（例如从 `1.1.0` 改为 `1.1.1`），并同步更新相关说明。
+2. 准备发布新版本时，先把 `package.json` 中的 `version` 改成新版本号（例如从 `1.2.0` 改为 `1.2.1`），并同步更新相关说明、安装包路径和校验值。
 3. 在仓库根目录打开命令行窗口，运行：
 
    ```powershell
    npm pack --pack-destination dist
    ```
 
-4. 命令会在 `dist` 文件夹生成新的安装包 `vibe-coding-workframe-<版本号>.tgz`。它和仓库原有的安装包用法相同。如果同时维护 `dist/SHA256SUMS.txt`，记得用新安装包重新生成其中的 SHA-256（文件内容校验值）。
+4. 命令会在 `dist` 文件夹生成新的安装包 `vibe-coding-workframe-<版本号>.tgz`。它和仓库当前的安装包用法相同。同时维护 `dist/SHA256SUMS.txt`，用新安装包重新生成其中的 SHA-256（文件内容校验值），并更新文档中指向旧安装包的路径。
 5. 把新安装包按第三节的方法安装到 DSH，确认两个技能都能加载、说明文件能正常读取。仓库目前没有自动测试脚本，因此这一步的实际验证不能省略。
 
 打包只会生成新的安装包，不会改动你的项目文件，也不会自动安装或发布到网上。

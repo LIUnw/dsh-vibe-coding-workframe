@@ -1,5 +1,7 @@
 // 示例：代码审查 fan-out
 // 这是 DSH `workflow` 工具的 script 参数内容（纯 JS 函数体，不是模块）。
+// 仅在用户明确要求 workflow，或属于大规模多智能体编排时使用；
+// 一两个普通委派不需要它：由编排者直接并行启动只读 subagent 即可。
 // 调用时配合：
 //   meta: { name: "review-fanout", description: "按文件并行审查并汇总", phases: [{title:"逐文件审查"},{title:"汇总"}] }
 //   args: { repo: "E:\\path\\to\\repo", base: "origin/main", files: ["src/a.ts", "src/b.ts"] }

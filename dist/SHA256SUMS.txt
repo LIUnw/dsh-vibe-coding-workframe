@@ -1,1 +1,1 @@
-2b9500594af70135ae0edecfbf079835a0325fcdba45f2d3ad36d1ff849b8b14  vibe-coding-workframe-1.1.0.tgz
+c326b1b59585c18fb387ddc66651186ab496d0a578da70d19d2c15180a4cd30b  vibe-coding-workframe-1.2.0.tgz
