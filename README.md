@@ -136,7 +136,6 @@ dsh-vibe-coding-workframe/
 │   └── AI-INSTALL-AND-USAGE.md    给 AI 助手看的安装、验证和排错步骤
 ├── dist/
 │   ├── vibe-coding-workframe-1.3.1.tgz  当前版本安装包，可直接安装
-│   ├── vibe-coding-workframe-1.3.0.tgz  上一版本（保留供旧安装引用）
 │   └── SHA256SUMS.txt             安装包的校验值，用于确认文件完整
 ├── skills/
 │   ├── ai-dev-workflow/           开发技能
