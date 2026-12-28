@@ -1,6 +1,6 @@
 # vibe-coding-workframe-安装与使用指南（给 AI 助手）
 
-> **读者**：在 DeepSeek Harness（DSH）里拿到 `vibe-coding-workframe-1.2.0.tgz` 与本文件的 AI 助手。
+> **读者**：在 DeepSeek Harness（DSH）里拿到 `vibe-coding-workframe-1.3.0.tgz` 与本文件的 AI 助手。
 > **目标**：用 DSH 的 `plugin_manager` 安装插件、验证两个技能真的可用，并按用户请求正确加载与执行技能。
 > 本文档只说“怎么做”；技能内容本身以加载到的 `SKILL.md` 为准。
 
@@ -8,7 +8,7 @@
 
 | 文件 / 能力 | 说明 |
 |---|---|
-| `dist/vibe-coding-workframe-1.2.0.tgz` | 插件安装包（`npm pack` 产物）。一个 Host-only 的 DSH 组合包，含 `ai-dev-workflow` 与 `debug-workflow` 两个技能及全部资源。无依赖、无安装脚本、无构建步骤 |
+| `dist/vibe-coding-workframe-1.3.0.tgz` | 插件安装包（`npm pack` 产物）。一个 Host-only 的 DSH 组合包，含 `ai-dev-workflow` 与 `debug-workflow` 两个技能及全部资源。无依赖、无安装脚本、无构建步骤 |
 | `docs/AI-INSTALL-AND-USAGE.md`（本文件，包内同一份） | 安装、验证、使用、升级、排查的操作步骤 |
 | `SHA256SUMS.txt`（若与 tgz 同目录） | tgz 的 SHA-256，可用来核对安装包没传坏 |
 
@@ -17,9 +17,9 @@
 
 ## 2. 安装前检查
 
-1. **找到安装包**：从 [dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe) 克隆或下载解压后，安装包位于 `dist/vibe-coding-workframe-1.2.0.tgz`。用文件工具确认存在，并记下它的**绝对路径**。
-   PowerShell 示例：`Get-Item .\dist\vibe-coding-workframe-1.2.0.tgz`。
-   如有 `SHA256SUMS.txt`：`Get-FileHash .\dist\vibe-coding-workframe-1.2.0.tgz -Algorithm SHA256` 与记录比对，不一致就停下来告诉用户。
+1. **找到安装包**：从 [dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe) 克隆或下载解压后，安装包位于 `dist/vibe-coding-workframe-1.3.0.tgz`。用文件工具确认存在，并记下它的**绝对路径**。
+   PowerShell 示例：`Get-Item .\dist\vibe-coding-workframe-1.3.0.tgz`。
+   如有 `SHA256SUMS.txt`：`Get-FileHash .\dist\vibe-coding-workframe-1.3.0.tgz -Algorithm SHA256` 与记录比对，不一致就停下来告诉用户。
 2. **确认工具与权限**：需要 `plugin_manager` 工具（要求完整权限；低权限时会询问审批，审批不可用则如实报告，**不要绕过**，也不要改用 shell 手写 profile 文件）。
 3. **看看是否已安装**：`plugin_manager({ action: "list_bundles", target: "vibe-coding-workframe" })`（或列全部后查找）。
    - 若同版本已 installed 且 enabled：跳到第 4 节验证（`install_bundle` 对已安装的 spec 会返回 `already-installed`，不会重载）。
@@ -33,7 +33,7 @@
 ```
 plugin_manager({
   action: "install_bundle",
-  target: "<安装包的绝对路径，例如 D:\path\to\dist\vibe-coding-workframe-1.2.0.tgz>",
+  target: "<安装包的绝对路径，例如 D:\path\to\dist\vibe-coding-workframe-1.3.0.tgz>",
   enabled: true
 })
 ```
@@ -77,7 +77,7 @@ plugin_manager({
 | “有 bug / 报错 / 崩溃 / 数据不对 / 用户反馈这个问题 / 帮我复现 / 修这个缺陷 / 打个补丁” | `debug-workflow` |
 | 只问概念、只要建议、不进入流程 | 不用加载，正常回答 |
 
-`ai-dev-workflow` 摘要（详情以 SKILL.md 为准）：0 开工准备（git + AGENTS.md + program.md，分新建/继续）→ 1 PRD（必选）→ 2 可交互 HTML demo（必选）→ **G1 需求确认**（可改 PRD 或 demo；纯 UI 调整走 demo 重做）→ **G1.5 打包方式门**（运行时/形态/平台/体积/数据位置/签名；交付形态不限）→ 3 实现规划（变更影响表 + 复用清单 + 三档）→ **G2 计划批准**（批准消息带 TDD 指令才走 TDD）→ 4 TDD 或普通实现 → 5 通用代码审查（BLOCKER/MAJOR 修复→复审，最多 3 轮）→ 6 安全专项复查（认证/API/密钥/上传/迁移/脚本等才触发）→ 7a 本地代码收尾（按需：修构建、本地提交/按需合并；本身不推送）→ **G3 推送并开 PR**（有新代码时由用户明确选“推送并开 PR”或“不推送，保留本地”；纯发版跳过）→ 7b 产物发布准备（版本、CHANGELOG、迁移、候选打包、回滚、干净环境测试；不提前写远端）→ **G4 发布批准**（明确版本、固定候选 commit、渠道与范围：仅本地交付，或源码已按 G3 到远端并合入发布分支后发布到 GitHub Releases）→ G4 后新开独立发布执行智能体，仅执行批准范围（本地产物交付，或推版本 tag / 建 Release / 上传列明资产并核对）。本地优先，不依赖远端；未经 G3 不 push、不开 PR，未经 G4 不发布、不推 tag、不上传资产。
+`ai-dev-workflow` 摘要（详情以 SKILL.md 为准）：0 开工准备（git + AGENTS.md + program.md，分新建/继续）→ 1 PRD（必选）→ 2 可交互 HTML demo（必选）→ **G1 需求确认**（可改 PRD 或 demo；纯 UI 调整走 demo 重做）→ **G1.5 技术栈与打包门**（先问“你是否有确定的技术栈规划？”：选“我有技术栈规划”则由用户发送技术栈选型、只补问未覆盖的打包项；选“我不了解什么是技术栈”则走常规六问：运行时/形态/平台/体积/数据位置/签名；交付形态不限）→ 3 实现规划（变更影响表 + 复用清单 + 三档 + 开发环境与版本要求）→ **G2 计划批准**（批准消息带 TDD 指令才走 TDD）→ **3.5 开发环境就绪**（仅技术栈或打包方式有变化时；新环境子智能体检测工具链与版本，缺失时问“是否由 Agent 自行配置？”——是则给安装地址由子智能体安装并估时；或用户自装、装完再检测；仍缺失问“继续安装/回退到规划”；环境未就绪不得实现）→ 4 TDD 或普通实现 → 5 通用代码审查（BLOCKER/MAJOR 修复→复审，最多 3 轮）→ 6 安全专项复查（认证/API/密钥/上传/迁移/脚本等才触发）→ 7a 本地代码收尾（按需：修构建、本地提交/按需合并；本身不推送）→ **G3 推送并开 PR**（有新代码时由用户明确选“推送并开 PR”或“不推送，保留本地”；纯发版跳过）→ 7b 产物发布准备（版本、CHANGELOG、迁移、候选打包、回滚、干净环境测试；不提前写远端）→ **G4 发布批准**（明确版本、固定候选 commit、渠道与范围：仅本地交付，或源码已按 G3 到远端并合入发布分支后发布到 GitHub Releases）→ G4 后新开独立发布执行智能体，仅执行批准范围（本地产物交付，或推版本 tag / 建 Release / 上传列明资产并核对）。本地优先，不依赖远端；未经 G3 不 push、不开 PR，未经 G4 不发布、不推 tag、不上传资产。
 
 `debug-workflow` 摘要：D0 接单（BUG-ID、严重级别默认值，先与用户确认）→ D1 复现（原始 RED 证据）→ **诊断确认门** → D2 定位根因 → D3 修复与回归（通用审查必选，安全审查按触发）→ D4 补丁交付（默认发补丁，**D4-P 补丁批准**由用户答复）。
 
@@ -127,9 +127,9 @@ plugin_manager({
 ## 10. 包内结构（排障用）
 
 ```
-vibe-coding-workframe-1.2.0.tgz
+vibe-coding-workframe-1.3.0.tgz
 └─ package/
-   ├─ package.json          name=vibe-coding-workframe, version=1.2.0, dsh.bundle.patch=./cordis.patch.yml
+   ├─ package.json          name=vibe-coding-workframe, version=1.3.0, dsh.bundle.patch=./cordis.patch.yml
    ├─ cordis.patch.yml      insert: id=vibe-coding-workframe, name='vibe-coding-workframe'
    ├─ index.js              apply(ctx)：读取 skills/<name>/SKILL.md，ctx.skills.register(两者)
    ├─ locale/zh.json|en.json   meta.title / meta.description
