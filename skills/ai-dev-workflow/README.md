@@ -14,7 +14,7 @@
 2. [角色与五道门](#2-角色与五道门)
 3. [流程总览](#3-流程总览)
 4. [关键规则](#4-关键规则)
-5. [为什么是技能，不是 workflow 脚本](#5-为什么是技能不是-workflow-脚本)
+5. [为什么是技能，不是自动执行脚本](#5-为什么是技能不是自动执行脚本)
 6. [目录结构](#6-目录结构)
 7. [安装与触发](#7-安装与触发)
 8. [典型用法](#8-典型用法)
@@ -115,12 +115,12 @@ G1 的常见分支：功能没异议、只是界面/视觉要调——只让 dem
 8. **G4 的批准必须带版本与发布范围**。仅本地批准不写远端；批准 GitHub Releases 后由独立发布执行智能体只推送该版本的 tag 到固定候选 commit、创建 Release 并上传列出的资产与校验和；安装包/zip 作为 Release 资产，不提交进 Git。对外发布前源码须已按 G3 到达远端并合入发布分支。
 9. **开发环境就绪（3.5）按需执行**。仅当技术栈或打包方式有变化（首次记录也算）时，G2 后由新的环境就绪子智能体检测开发机工具链与版本；未变化则 state 记“跳过”后直接实现。缺失时由你选择“是否由 Agent 自行配置？”（是 → 给安装地址并安装 / 我自己安装 → 装完告知再检测），复检仍缺失则选“继续安装 / 回退到规划”。环境未就绪不得进入实现。
 
-## 5. 为什么是技能，不是 workflow 脚本
+## 5. 为什么是技能，不是自动执行脚本
 
-流程里有五道人工门，而 DSH 的 `workflow` 工具一旦启动就不再接受中途提问。因此：
+流程里有五道人工门，每一步都可能需要停下来等人确认，所以流程骨架采用由对话驱动的 skill，而不是一次性自动跑完的脚本：
 
 - **流程骨架 = skill**：由对话驱动，每道门都能真的停下来等人；每个阶段由编排者单独派一个子智能体。
-- **可并行的一段 = workflow 脚本（仅在适用时）**：当前 DSH 只在用户明确要求 workflow，或属于大规模多智能体编排时才使用 `workflow`；一两个委派优先普通 `subagent`。确需大规模按文件 fan-out 时，才把 `examples/review-fanout.workflow.js` 作为 `workflow` 工具 `script` 参数的内容使用（不是可执行模块）。阶段 5/6 只是 2–3 个只读审查角色时，由编排者直接并行启动普通 `subagent`，不要套 `workflow`。
+- **可并行的一段 = 同时启动多个只读 `subagent`**：例如审查跨多个独立模块时，可直接并行启动 2–3 个只读子智能体，各自负责一部分文件，再由编排者汇总；不需要额外的流程引擎。
 
 ## 6. 目录结构
 
@@ -141,17 +141,15 @@ ai-dev-workflow/
 │   ├── finish.md                  # 7a：修构建、本地提交、按需合并
 │   ├── g3-push-pr.md              # G3：人工推送门、PR 执行边界与检查单
 │   └── update.md                  # 7b：需求新增、版本、迁移、打包、G4、G4 后按范围发布、回滚
-├── templates/
-│   ├── prd-template.md
-│   ├── plan-template.md
-│   ├── env-report-template.md     # 阶段 3.5 环境检查报告
-│   ├── demo-template.html         # 可交互 demo 的起点
-│   ├── state-template.md          # 运行状态：阶段、门、版本、产物
-│   ├── change-request.md          # 变更单 R-xxx
-│   ├── program-template.md        # program.md：长期程序状态
-│   └── release-checklist.md       # G4 发布检查清单
-└── examples/
-    └── review-fanout.workflow.js  # 仅适用时的审查并行 fan-out 示例
+└── templates/
+    ├── prd-template.md
+    ├── plan-template.md
+    ├── env-report-template.md     # 阶段 3.5 环境检查报告
+    ├── demo-template.html         # 可交互 demo 的起点
+    ├── state-template.md          # 运行状态：阶段、门、版本、产物
+    ├── change-request.md          # 变更单 R-xxx
+    ├── program-template.md        # program.md：长期程序状态
+    └── release-checklist.md       # G4 发布检查清单
 ```
 
 技能本身只写规则和模板，不自动执行；实际派发由当前会话用 `subagent` 完成。

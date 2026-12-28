@@ -18,7 +18,7 @@
 6. **不喂辩解**。审查/安全智能体只拿代码、diff、计划、测试结果，不拿实现者的解释。
 7. **命名（`name` 可选）**：优先用 `<stage>-<slug 短名>`，如 `plan-login-limit`。当前 DSH 要求 `name` 只能包含小写字母、数字、连字符，以字母开头，1–32 个字符，不能叫保留名 `lead`，且在本会话创建的子智能体之间唯一（已用名称不释放，新开的复审智能体不复用旧名）。不符合就省略 `name`，由 DSH 自动分配 `agent-N`；续聊时用 `subagent` 返回值或 `list_agents` 中的实际名称。
 8. **提交纪律**：每个任务完成即 commit；派审查前工作区必须 clean；brief 里写明"允许提交"或"禁止提交"。
-9. **调用要求（已对照 DSH 0.3.0-rc.5）**：新派发用 `subagent`，必填 `description`（3–5 个词的短展示描述，用用户当前语言）与 `prompt`（brief）；`name` 可选。同阶段返工用 `send_message`，必填 `agent`（原智能体名，取自 `subagent` 返回值或 `list_agents`）与 `message`（增量 brief）。
+9. **调用要求（已对照 DSH 0.4.0-rc.1）**：新派发用 `subagent`，必填 `description`（3–5 个词的短展示描述，用用户当前语言）与 `prompt`（brief）；`name` 可选。同阶段返工用 `send_message`，必填 `agent`（原智能体名，取自 `subagent` 返回值或 `list_agents`）与 `message`（增量 brief）。
 
 ## 二、通用 brief 骨架
 

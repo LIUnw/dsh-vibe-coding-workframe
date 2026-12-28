@@ -1,1 +1,2 @@
-﻿969b3419ff6aa7fb32c7bcc21c6e346e223e3f2bfd7332e297f0d5a43fe3f8a2  vibe-coding-workframe-1.3.0.tgz
+969b3419ff6aa7fb32c7bcc21c6e346e223e3f2bfd7332e297f0d5a43fe3f8a2  vibe-coding-workframe-1.3.0.tgz
+f62ce153776dae6fc8b5d0471dcc2b2c46e1566ef10f7768e5e5ad315592432c  vibe-coding-workframe-1.3.1.tgz

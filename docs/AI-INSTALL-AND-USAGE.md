@@ -1,6 +1,6 @@
 # vibe-coding-workframe-安装与使用指南（给 AI 助手）
 
-> **读者**：在 DeepSeek Harness（DSH）里拿到 `vibe-coding-workframe-1.3.0.tgz` 与本文件的 AI 助手。
+> **读者**：在 DeepSeek Harness（DSH）里拿到 `vibe-coding-workframe-1.3.1.tgz` 与本文件的 AI 助手。
 > **目标**：用 DSH 的 `plugin_manager` 安装插件、验证两个技能真的可用，并按用户请求正确加载与执行技能。
 > 本文档只说“怎么做”；技能内容本身以加载到的 `SKILL.md` 为准。
 
@@ -8,7 +8,7 @@
 
 | 文件 / 能力 | 说明 |
 |---|---|
-| `dist/vibe-coding-workframe-1.3.0.tgz` | 插件安装包（`npm pack` 产物）。一个 Host-only 的 DSH 组合包，含 `ai-dev-workflow` 与 `debug-workflow` 两个技能及全部资源。无依赖、无安装脚本、无构建步骤 |
+| `dist/vibe-coding-workframe-1.3.1.tgz` | 插件安装包（`npm pack` 产物）。一个 Host-only 的 DSH 组合包，含 `ai-dev-workflow` 与 `debug-workflow` 两个技能及全部资源。无依赖、无安装脚本、无构建步骤 |
 | `docs/AI-INSTALL-AND-USAGE.md`（本文件，包内同一份） | 安装、验证、使用、升级、排查的操作步骤 |
 | `SHA256SUMS.txt`（若与 tgz 同目录） | tgz 的 SHA-256，可用来核对安装包没传坏 |
 
@@ -17,14 +17,14 @@
 
 ## 2. 安装前检查
 
-1. **找到安装包**：从 [dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe) 克隆或下载解压后，安装包位于 `dist/vibe-coding-workframe-1.3.0.tgz`。用文件工具确认存在，并记下它的**绝对路径**。
-   PowerShell 示例：`Get-Item .\dist\vibe-coding-workframe-1.3.0.tgz`。
-   如有 `SHA256SUMS.txt`：`Get-FileHash .\dist\vibe-coding-workframe-1.3.0.tgz -Algorithm SHA256` 与记录比对，不一致就停下来告诉用户。
+1. **找到安装包**：从 [dsh-vibe-coding-workframe](https://github.com/LIUnw/dsh-vibe-coding-workframe) 克隆或下载解压后，安装包位于 `dist/vibe-coding-workframe-1.3.1.tgz`。用文件工具确认存在，并记下它的**绝对路径**。
+   PowerShell 示例：`Get-Item .\dist\vibe-coding-workframe-1.3.1.tgz`。
+   如有 `SHA256SUMS.txt`：`Get-FileHash .\dist\vibe-coding-workframe-1.3.1.tgz -Algorithm SHA256` 与记录比对，不一致就停下来告诉用户。
 2. **确认工具与权限**：需要 `plugin_manager` 工具（要求完整权限；低权限时会询问审批，审批不可用则如实报告，**不要绕过**，也不要改用 shell 手写 profile 文件）。
-3. **看看是否已安装**：`plugin_manager({ action: "list_bundles", target: "vibe-coding-workframe" })`（或列全部后查找）。
+3. **看看是否已安装**：调用 `plugin_manager({ action: "list_bundles", limit: 100 })`，在返回的 `entries` 中按 `name` 查找 `vibe-coding-workframe`（0.4.0-rc.1 的列表动作不接受 `target` 过滤；默认只返回 25 条，超过 100 条时用 `offset` 翻页）。
    - 若同版本已 installed 且 enabled：跳到第 4 节验证（`install_bundle` 对已安装的 spec 会返回 `already-installed`，不会重载）。
    - 若已装旧版本：先按第 7 节升级。
-4. 不需要检查 DSH 版本号；本包在 DSH `0.3.0-rc.5` 桌面 profile 上测试通过，只要求宿主有 `ctx.skills`（`@deepseek-ai/dsh-skill`）。
+4. 本包声明 `engines.dsh: "^0.4.0-rc.1"`，适配 DSH `0.4.0-rc.1`（0.4.x）桌面 profile；不兼容的 DSH 版本会被 `plugin_manager` 拒绝安装或激活。宿主还需提供 `ctx.skills`（`@deepseek-ai/dsh-skill`）。
 
 ## 3. 安装（只走 plugin_manager）
 
@@ -33,7 +33,7 @@
 ```
 plugin_manager({
   action: "install_bundle",
-  target: "<安装包的绝对路径，例如 D:\path\to\dist\vibe-coding-workframe-1.3.0.tgz>",
+  target: "<安装包的绝对路径，例如 D:\path\to\dist\vibe-coding-workframe-1.3.1.tgz>",
   enabled: true
 })
 ```
@@ -71,6 +71,8 @@ plugin_manager({
 
 一句话：**用户点名或任务属于某个技能时，先用 `skill` 工具加载它，再严格按加载到的 `SKILL.md` 执行。**
 
+也可以用 DSH 的显式技能命令：在消息中单独写 `/ai-dev-workflow` 或 `/debug-workflow`（`/名字` 前后要有空白，或位于整条消息的开头/结尾）。
+
 | 用户说 / 任务 | 加载 |
 |---|---|
 | “按 ai-dev-workflow 开发……”“走完整工作流”“从需求到发布”“给这个程序加个功能/升个版”“用 R-ID 提个需求变更” | `ai-dev-workflow` |
@@ -101,7 +103,7 @@ plugin_manager({
 ## 7. 升级插件
 
 1. 向用户确认拿到的是**新的** `vibe-coding-workframe-<新版本>.tgz`，并核对哈希（若提供了 SHA256SUMS）。
-2. `plugin_manager({ action: "list_bundles", target: "vibe-coding-workframe" })` 记录当前版本。
+2. `plugin_manager({ action: "list_bundles", limit: 100 })`，在返回的 `entries` 中按 `name` 查找 `vibe-coding-workframe` 并记录当前版本（超过 100 条时用 `offset` 翻页）。
 3. 先 `plugin_manager({ action: "remove_bundle", target: "vibe-coding-workframe" })` 移除旧版；如果返回的说明要求重启，请用户重启后再继续。
 4. `install_bundle` 安装新 tgz（同第 3 节），按第 4 节重新验证两个技能。
 5. 用户工作区的程序、PRD、state、审查记录、发布物**不受**插件升级影响；不需要重跑已完成的流程。
@@ -116,20 +118,20 @@ plugin_manager({
 
 | 现象 | 处理 |
 |---|---|
-| `skill` 加载报 `SKILL_NOT_FOUND` | 看 `list_bundles` 里 `vibe-coding-workframe` 是否 installed + enabled，以及安装时的 `application`；`restart-required` 就重启 DSH 新开会话再试 |
+| `skill` 加载报 `SKILL_NOT_FOUND` | 用 `plugin_manager({ action: "list_bundles", limit: 100 })` 查看 `entries` 中 `vibe-coding-workframe` 是否 installed + enabled，以及安装时的 `application`；`restart-required` 就重启 DSH 新开会话再试 |
 | `plugin_manager` 报权限不足 | 需要完整权限或本次批准；审批不可用时停下报告用户，不要换别的办法手写 profile |
 | `install_bundle` 返回 `already-installed` | 已装同版本：直接验证；要升级按第 7 节先移除 |
 | 返回 `pendingBuilds` | 本包没有构建脚本，属异常：不要批准，报告用户 |
 | 技能能加载但资源读不到 | 用 skill 加载结果里给出的资源基目录解析相对路径；确认安装包 tgz 里含 `skills/` 目录（本包 `files` 已包含） |
 | 插件页图标或描述不对 | 检查 `locale/zh.json`、`locale/en.json`、`icon.svg` 是否都在包里；无界面控制时汇报“渲染未确认” |
-| 两个技能内容跟最新文件不一致 | 可能装的是旧版：看 `list_bundles` 的版本；按第 7 节升级 |
+| 两个技能内容跟最新文件不一致 | 可能装的是旧版：看 `list_bundles` 结果中的版本；按第 7 节升级 |
 
 ## 10. 包内结构（排障用）
 
 ```
-vibe-coding-workframe-1.3.0.tgz
+vibe-coding-workframe-1.3.1.tgz
 └─ package/
-   ├─ package.json          name=vibe-coding-workframe, version=1.3.0, dsh.bundle.patch=./cordis.patch.yml
+   ├─ package.json          name=vibe-coding-workframe, version=1.3.1, engines.dsh=^0.4.0-rc.1, dsh.bundle.patch=./cordis.patch.yml
    ├─ cordis.patch.yml      insert: id=vibe-coding-workframe, name='vibe-coding-workframe'
    ├─ index.js              apply(ctx)：读取 skills/<name>/SKILL.md，ctx.skills.register(两者)
    ├─ locale/zh.json|en.json   meta.title / meta.description
@@ -137,10 +139,10 @@ vibe-coding-workframe-1.3.0.tgz
    ├─ README.md             插件说明（插件详情页回退显示）
    ├─ docs/AI-INSTALL-AND-USAGE.md   ← 本文件
    └─ skills/
-      ├─ ai-dev-workflow/   SKILL.md、README.md、使用指南.md、references/、templates/、flowchart.html、examples/
+      ├─ ai-dev-workflow/   SKILL.md、README.md、使用指南.md、references/、templates/
       └─ debug-workflow/    SKILL.md、README.md、references/、templates/
 ```
 
 ## 11. 一句话速记
 
-安装：`plugin_manager install_bundle target=<tgz 绝对路径>`；验证：`skill(ai-dev-workflow)` 与 `skill(debug-workflow)` 都能加载、资源可读；使用：点名技能 → 加载 → 按 `SKILL.md` 分阶段执行；升级：`remove_bundle` + 安装新 tgz；卸载：`remove_bundle`。
+安装：`plugin_manager({ action: "install_bundle", target: "<tgz 绝对路径>", enabled: true })`；验证：`skill({ name: "ai-dev-workflow" })` 与 `skill({ name: "debug-workflow" })` 都能加载、资源可读；使用：点名技能或 `/名字` 显式调用 → 加载 → 按 `SKILL.md` 分阶段执行；升级：`remove_bundle` + 安装新 tgz；卸载：`remove_bundle`。

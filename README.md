@@ -1,6 +1,6 @@
 # AI许愿式编程工作框架（vibe-coding-workframe）
 
- [`dsh-plugin`](https://github.com/topics/dsh-plugin)   [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.3.0
+ [`dsh-plugin`](https://github.com/topics/dsh-plugin)   [GitHub 仓库](https://github.com/LIUnw/dsh-vibe-coding-workframe) · 当前版本：1.3.1
 
 
 >*小白使用AI编程的入门福音，约束AI的工作方向，降低抽奖次数、提高出金概率。
@@ -14,10 +14,20 @@
 ## 新手先看这里
 
 1. 按第三节的「安装环境要求与安装方式」安装插件。
-2. 在 DSH 里新建一个会话，直接点名技能并说出你的目标。例如开发新程序时说：`用 ai-dev-workflow 帮我做一个“本地便签”，需求是：新建、编辑、搜索、本地保存。` 修复已有程序时说：`用 debug-workflow 修一个问题：便签搜索中文时没有结果，英文正常，版本是 1.0.0。`
+2. 在 DSH 里新建一个会话，直接点名技能并说出你的目标。例如开发新程序时说：`用 ai-dev-workflow 帮我做一个“本地便签”，需求是：新建、编辑、搜索、本地保存。` 修复已有程序时说：`用 debug-workflow 修一个问题：便签搜索中文时没有结果，英文正常，版本是 1.0.0。` 也可以用显式技能命令：在消息里写 `/ai-dev-workflow` 或 `/debug-workflow`（`/名字` 前后要留空白，或写在整条消息的开头/结尾）。
 3. AI 会按流程一步步处理，在需要你决定时停下来提问。你不需要先懂代码，只要回答它的问题；想了解过程中会发生什么，继续往下看。
+---
 
 ## 更新日志
+
+### v1.3.1 · 2026-12-28
+
+**适配 DSH `0.4.0-rc.1`**
+
+- 移除已从 DSH 删除的 `workflow` 工具调用说明和对应示例脚本；并行审查统一改为直接并行启动只读 `subagent`。
+- 修正 `plugin_manager` 的 `list_bundles` 调用说明：0.4.0-rc.1 的列表动作不接受 `target` 过滤且默认只返回 25 条，改为 `limit: 100` 后按名称查找，必要时用 `offset` 翻页。
+- 核对 `subagent`、`send_message`、`list_agents` 等调用规则，并补充 DSH 0.4.0-rc.1 的 `/ai-dev-workflow`、`/debug-workflow` 显式调用说明。
+- `package.json` 增加 `engines.dsh: "^0.4.0-rc.1"`；重新打包为 `vibe-coding-workframe-1.3.1.tgz` 并更新校验值。
 
 ### v1.3.0 · 2026-12-28
 
@@ -28,16 +38,20 @@
 
 ### v1.2.0 · 2026-12-24
 
-**适配 DSH `0.3.0-rc.5`**
+**适配 DSH `0.3.0-rc.5`（未完全适配，见下方补充）**
 
 - 修正两个技能中 `subagent` 与 `send_message` 的调用说明：新阶段派发必填 `description` 和 `prompt`，`name` 改为可选并补充命名规则；同一阶段的返工通过 `send_message` 复用原智能体。
 - 明确 `workflow` 示例仅用于用户明确要求 `workflow` 或大规模多智能体编排的场景；一两个普通委派直接并行启动只读子智能体即可。
 - 同步更新技能规则、README 和安装说明，并重新打包为 `vibe-coding-workframe-1.2.0.tgz`，附带 SHA-256 校验值。
+- **补充（2026-12-28 核对）：本版未完全适配 DSH `0.3.0-rc.5`，未适配内容如下：**
+  - DSH 自 `0.3.0-rc.3` 起已移除 `workflow` 工具，但本版仍在技能规则和 `examples/review-fanout.workflow.js` 示例中指示调用该工具（上一条“仅用于明确要求”的说明并未解决这个问题）；v1.3.1 已删除这些说明与示例。
+  - 安装说明把 `plugin_manager` 的 `list_bundles` 的 `target` 当作过滤条件；`0.3.0-rc.5` 的列表动作实际忽略 `target`，且默认只返回 25 条（`limit` 上限 100，超过时用 `offset` 翻页）；v1.3.1 已改为 `limit: 100` 后按名称查找。
 
 ### v1.1.0 · 2026-12-20
 
 - 首次发布。包含 `ai-dev-workflow`（新程序、新功能、升版）和 `debug-workflow`（修复已交付程序的问题）两个技能。
 - 提供 DSH 插件安装包、使用说明和可交互流程图。
+---
 
 ## 一、插件和两个技能
 
@@ -121,7 +135,8 @@ dsh-vibe-coding-workframe/
 ├── docs/
 │   └── AI-INSTALL-AND-USAGE.md    给 AI 助手看的安装、验证和排错步骤
 ├── dist/
-│   ├── vibe-coding-workframe-1.3.0.tgz  可直接安装的插件包
+│   ├── vibe-coding-workframe-1.3.1.tgz  当前版本安装包，可直接安装
+│   ├── vibe-coding-workframe-1.3.0.tgz  上一版本（保留供旧安装引用）
 │   └── SHA256SUMS.txt             安装包的校验值，用于确认文件完整
 ├── skills/
 │   ├── ai-dev-workflow/           开发技能
@@ -129,8 +144,7 @@ dsh-vibe-coding-workframe/
 │   │   ├── 使用指南.md            给使用者看的详细说明
 │   │   ├── README.md              技能说明
 │   │   ├── references/            各步骤的细则
-│   │   ├── templates/             需求、计划、进度等模板
-│   │   └── examples/              示例脚本
+│   │   └── templates/             需求、计划、进度等模板
 │   └── debug-workflow/            修复技能
 │       ├── SKILL.md               主规则，给 AI 助手看
 │       ├── README.md              技能说明
@@ -143,7 +157,7 @@ dsh-vibe-coding-workframe/
 
 ### 环境要求
 
-1. **DSH 桌面版。** 需要带插件管理工具 `plugin_manager` 和技能注册能力（`ctx.skills`）的 DSH。当前版本已在 DSH `0.3.0-rc.5` 桌面版验证通过，其他版本未验证。
+1. **DSH 桌面版（0.4.0-rc.1 / 0.4.x）。** 需要带插件管理工具 `plugin_manager` 和技能注册能力（`ctx.skills`）的 DSH。本版本已在 DSH `0.4.0-rc.1` 桌面版验证通过，并通过 `engines.dsh` 声明支持 `^0.4.0-rc.1`（不兼容的大版本会被拒绝安装或激活）。
 2. **插件管理权限。** 安装、停用、升级和卸载都通过 `plugin_manager` 完成，需要给 DSH 完整权限，或在它询问时由你批准。
 3. **普通安装不需要额外环境。** 直接使用仓库里的安装包即可，不用另外安装 Node.js（JavaScript 运行环境）或第三方库。插件本身不访问网络，也不会改动你已有项目中的文件。
 
@@ -153,7 +167,7 @@ dsh-vibe-coding-workframe/
 ```
 git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git
 ```
-2. 找到安装包 `dist/vibe-coding-workframe-1.3.0.tgz`，复制它的完整路径，也就是从磁盘根目录开始的位置。例如 Windows 上可能是 `D:\Tools\dsh-vibe-coding-workframe\dist\vibe-coding-workframe-1.3.0.tgz`，macOS 或 Linux 上可能是 `/Users/你的名字/dsh-vibe-coding-workframe/dist/vibe-coding-workframe-1.3.0.tgz`。请以你电脑上的实际位置为准。
+2. 找到安装包 `dist/vibe-coding-workframe-1.3.1.tgz`，复制它的完整路径，也就是从磁盘根目录开始的位置。例如 Windows 上可能是 `D:\Tools\dsh-vibe-coding-workframe\dist\vibe-coding-workframe-1.3.1.tgz`，macOS 或 Linux 上可能是 `/Users/你的名字/dsh-vibe-coding-workframe/dist/vibe-coding-workframe-1.3.1.tgz`。请以你电脑上的实际位置为准。
 3. 可选：把安装包的校验值与 `dist/SHA256SUMS.txt` 核对，确认下载过程中文件没有损坏。不会核对也没关系，直接交给 DSH 里的 AI 助手处理即可。
 
 ### 方法一：让 DSH 里的 AI 助手安装（推荐）
@@ -164,7 +178,7 @@ git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git
    ```text
    请先阅读这个指南：<docs/AI-INSTALL-AND-USAGE.md 的完整路径>，
    再按里面的步骤，用 plugin_manager 的 install_bundle 安装这个插件：
-<dist/vibe-coding-workframe-1.3.0.tgz 的完整路径>
+<dist/vibe-coding-workframe-1.3.1.tgz 的完整路径>
    安装后请分别加载 ai-dev-workflow 和 debug-workflow，确认两个技能都能正常使用。
    ```
 
@@ -207,7 +221,7 @@ git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git
 
 ### 2. 升级到新版本
 
-1. 下载新版本仓库，找到新的安装包，例如 `dist/vibe-coding-workframe-1.3.0.tgz`，复制它的完整路径。
+1. 下载新版本仓库，找到新的安装包，例如 `dist/vibe-coding-workframe-1.3.1.tgz`，复制它的完整路径。
 2. 对 AI 说：`请先移除旧版 vibe-coding-workframe，再安装这个新安装包并验证两个技能：<新安装包的完整路径>。` 如果 DSH 在移除旧版后提示需要重启，请先重启再安装。
 3. 对应的工具写法是先移除、再安装：
 
@@ -245,7 +259,7 @@ git clone https://github.com/LIUnw/dsh-vibe-coding-workframe.git
 ### 重新打包
 
 1. 在电脑上安装 Node.js（JavaScript 运行环境），它会自带 npm（Node.js 包管理器）。本插件没有第三方依赖，也没有安装脚本和单独的构建步骤，不需要先运行 `npm install`。
-2. 准备发布新版本时，先把 `package.json` 中的 `version` 改成新版本号（例如从 `1.3.0` 改为 `1.3.1`），并同步更新相关说明、安装包路径和校验值。
+2. 准备发布新版本时，先把 `package.json` 中的 `version` 改成新版本号（例如从 `1.3.1` 改为 `1.4.0`），并同步更新相关说明、安装包路径和校验值。
 3. 在仓库根目录打开命令行窗口，运行：
 
    ```powershell
